@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <title>Rick Sanchez C-137 Chat Interface</title>
+    <style>
+        :root {
+            --primary-bg: #03081a;
+            --secondary-bg: #0a0e27;
+            --panel-bg: rgba(10, 25, 50, 0.7);
+            --accent-color: #00ffff;
+            --glow-color: rgba(0, 255, 255, 0.7);
+            --text-color: #e0e0e0;
+            --header-gradient-start: #0a3d62;
+            --header-gradient-end: #00ffff;
+            --button-text-color: #ffffff;
+            --caution-text-color: #ffab91;
+            --header-text-color: #ffffff;
+            --collapsible-header-text-color: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-10%); }
+            100% { transform: translateY(110%); }
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            background-image: 
+                radial-gradient(ellipse at center, var(--secondary-bg) 0%, var(--primary-bg) 70%),
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 255, 0.1) 0%, rgba(0, 255, 255, 0) 60%);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            background-attachment: fixed;
+            position: relative;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI4Ni42Ij48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMCwgMjU1LCAyNTUsIDAuMDgpIiBkPSJNMjUgMUwwIDI1Ljl2NTBMN1cuNyA4My4zbDE1LjYgMi43TDMxLjYgODNMNzUgNzUuOVYyNS45TDU4MSw0Mi4zIDMuOEwyNSAxTDI1IDBsLTcuNyAyLjdMOSA2LjJsMTYgMTEuNkwyNSAxMWw5LjMgNi43TDI1IDIzLjRsNCA1LjJWMzUuOUgyNXYtOC4zTDE1IDQzLjNsMTAgMTcuM3YxMy41bDEzLjggOEwzNSA3NS45TDI1IDYyLjRsLTkuMyA2LjdMMjUgNzQuN0wzMiA3OC45bDEwLjQtNi44TDI1IDYyLjRsLTE1LjYgMi43TDE3LjggNThsMTUuNi0yLjhMMzUgNThsMTUuNi0yLjdvLTYuN0wzNSA0My4zVjIzLjRMNDIuMyAyMC4xTDUwIDExbC03Ljc3LTItLjRMNTAgMUwtMS41LTIuMiIvPjwvc3ZnPg==');
+            opacity: 0.7;
+            z-index: 0;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(10, 14, 39, 0) 99.8%, rgba(0, 255, 255, 0.2) 100%),
+                radial-gradient(ellipse at center, transparent 60%, rgba(3, 8, 26, 1) 100%);
+            background-size: 100% 2px, 100% 100%;
+            animation: scanline 12s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        ::-webkit-scrollbar { width: 14px; }
+        ::-webkit-scrollbar-track { background: rgba(10, 25, 50, 0.5); border-radius: 10px; box-shadow: inset 0 0 8px rgba(0,0,0,0.4); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 10px; border: 2px solid rgba(10, 25, 50, 0.5); box-shadow: 0 0 15px var(--glow-color), 0 0 5px var(--glow-color) inset; }
+        ::-webkit-scrollbar-thumb:hover { background: #90caf9; }
+        * { scrollbar-width: auto; scrollbar-color: var(--accent-color) rgba(10, 25, 50, 0.5); }
+
+        .header {
+            background: linear-gradient(90deg, var(--header-gradient-start), var(--header-gradient-end), var(--header-gradient-start));
+            background-size: 200% 100%;
+            animation: shimmer 4s ease-in-out infinite;
+            padding: 20px;
+            padding-left: calc(20px + env(safe-area-inset-left));
+            padding-right: calc(20px + env(safe-area-inset-right));
+            text-align: center;
+            border-bottom: 3px solid var(--accent-color);
+            box-shadow: 0 0 35px var(--glow-color), 0 0 15px var(--glow-color) inset;
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10, 25, 50, 0.6); z-index: 1; }
+        .header > * { position: relative; z-index: 2; }
+        @keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif; color: var(--header-text-color); font-size: 2.5em;
+            text-shadow: 0 0 15px #fff, 0 0 25px var(--glow-color);
+            flex-grow: 1;
+            text-align: center;
+            margin: 0;
+        }
+
+        .container {
+            display: flex; flex: 1; max-width: 1400px; margin: 20px auto;
+            width: 100%; gap: 20px; padding: 0 20px; overflow: hidden;
+            padding-left: calc(20px + env(safe-area-inset-left));
+            padding-right: calc(20px + env(safe-area-inset-right));
+            z-index: 2;
+        }
+        
+        @keyframes pulse-glow {
+            0% { border-color: rgba(0, 255, 255, 0.6); box-shadow: 0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 12px rgba(0, 255, 255, 0.1); }
+            50% { border-color: rgba(0, 255, 255, 1); box-shadow: 0 0 30px rgba(0, 255, 255, 0.6), inset 0 0 18px rgba(0, 255, 255, 0.2); }
+            100% { border-color: rgba(0, 255, 255, 0.6); box-shadow: 0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 12px rgba(0, 255, 255, 0.1); }
+        }
+
+        .left-panel, .center-panel, .right-panel {
+            background: radial-gradient(circle at center, rgba(10, 25, 50, 0.8) 0%, rgba(3, 8, 26, 0.9) 100%);
+            border: 2px solid var(--accent-color);
+            border-radius: 15px; padding: 20px; backdrop-filter: blur(12px) saturate(150%);
+            display: flex; flex-direction: column; animation: pulse-glow 7s ease-in-out infinite; position: relative;
+        }
+
+        .center-panel { overflow-y: auto; background-size: cover; background-position: center; transition: background-image 0.5s ease-in-out; }
+        .left-panel, .right-panel { overflow-y: auto; }
+        .left-panel { flex: 1; max-width: 300px; }
+        .center-panel { flex: 2; }
+        .right-panel { flex: 1; max-width: 350px; }
+        .api-section, .memory-section, .emote-section, .scheduling-section, .supercharge-section, .filters-section, .backup-section, .advanced-settings-section, .customize-chat-section, .scenario-section, .chat-sessions-section, .blackjack-section, .portal-section { margin-bottom: 20px; }
+
+        .section-title { color: var(--accent-color); font-size: 1.2em; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 8px var(--glow-color); }
+
+        @keyframes border-glow-anim { from { border-color: var(--accent-color); } to { border-color: #90caf9; } }
+
+        .section-title.collapsible { background: linear-gradient(45deg, rgba(10, 25, 50, 0.8), rgba(0, 60, 90, 0.9)); border: 1px solid var(--accent-color); box-shadow: 0 0 12px var(--glow-color), inset 0 0 8px rgba(0, 255, 255, 0.2); padding: 12px 15px; margin: 0 0 10px 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); cursor: pointer; user-select: none; transition: all 0.3s ease; position: relative; text-align: center; color: var(--collapsible-header-text-color); text-shadow: 0 0 8px var(--accent-color); animation: border-glow-anim 2s infinite alternate ease-in-out; }
+        .section-title.collapsible:hover { background: linear-gradient(45deg, rgba(0, 101, 192, 0.9), rgba(0, 255, 255, 0.4)); text-shadow: 0 0 12px #fff; box-shadow: 0 0 25px var(--glow-color), inset 0 0 12px rgba(0, 255, 255, 0.4); border-color: #fff; }
+
+        .collapsible-content { overflow: hidden; transition: max-height 0.3s ease-out; }
+        .portal-buttons-container { display: flex; flex-direction: column; gap: 10px; }
+
+        input, textarea, select { width: 100%; padding: 10px; background: rgba(3, 8, 26, 0.8); border: 1px solid var(--accent-color); border-radius: 5px; color: var(--text-color); font-family: Helvetica, Arial, sans-serif; transition: all 0.3s; margin-bottom: 10px; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #90caf9; box-shadow: 0 0 15px var(--glow-color), inset 0 0 12px rgba(0, 255, 255, 0.2); }
+        input[type="color"] { padding: 0; height: 40px; cursor: pointer; }
+        input[type="range"] { padding: 0; }
+        
+        .chat-header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; margin-bottom: 10px; position: relative; }
+        .chat-header-menu { position: relative; }
+        #chatActionsBtn { font-size: 1.5em; padding: 0 10px; background: none; border: none; color: var(--text-color); text-shadow: 0 0 5px var(--glow-color); cursor: pointer; }
+        #chatActionsDropdown { display: none; position: absolute; right: 0; top: 100%; background-color: var(--panel-bg); border: 1px solid var(--accent-color); border-radius: 5px; z-index: 10; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.5); width: 250px; } /* Increased width for clarity */
+        #chatActionsDropdown button { width: 100%; text-align: left; padding: 10px 15px; border: none; border-radius: 0; box-shadow: none; background: transparent; }
+        #chatActionsDropdown button:hover { background-color: rgba(0, 255, 255, 0.2); transform: none; box-shadow: none; }
+        
+        #rickDialogueBox { width: 100%; max-height: 120px; background: rgba(10, 25, 50, 0.85); border: 1px solid var(--accent-color); border-radius: 10px; padding: 15px; overflow-y: auto; color: var(--text-color); font-size: 1.1em; line-height: 1.5; flex-shrink: 0; transition: opacity 0.5s ease-in-out; display: flex; align-items: flex-start; position: relative; z-index: 2; flex-direction: column; margin-bottom: 10px; box-shadow: inset 0 0 15px rgba(0,0,0,0.5), 0 0 15px var(--glow-color); }
+        
+        .dating-sim-view { flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; height: 100%; overflow: hidden; min-height: 530px; }
+        #rickEmoteDisplay { position: absolute; bottom: 140px; left: 50%; transform: translateX(-50%); width: 200px; height: 379px; max-width: 100%; object-fit: contain; transition: opacity 0.5s ease-in-out; -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, black 80%, transparent 100%); z-index: 2; filter: drop-shadow(0 0 20px var(--glow-color)); }
+        #dialogueContainer { display: flex; align-items: center; width: 100%; }
+        #dialogueText { flex-grow: 1; display: flex; flex-direction: column; width: 100%; } /* MODIFIED */
+        .typing-indicator { font-style: italic; }
+        .typing-indicator span { animation: blink 1s infinite; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 50% { opacity: 0; } }
+        #dialogueText span[contenteditable="true"]:focus, #userLastMessage span[contenteditable="true"]:focus { outline: 1px solid var(--accent-color); background-color: rgba(0,0,0,0.2); box-shadow: 0 0 8px var(--accent-color); }
+        .user-attachment img { max-width: 100px; max-height: 100px; border-radius: 5px; margin-top: 5px; cursor: pointer; }
+        .vote-buttons { display: flex; gap: 5px; padding: 0 10px; align-items: center; }
+        .vote-btn { background: none; border: none; color: var(--accent-color); font-size: 1.5em; cursor: pointer; display: none; transition: transform 0.2s, text-shadow 0.2s; }
+        .vote-btn:hover { transform: scale(1.1); text-shadow: 0 0 8px var(--glow-color); }
+        .vote-btn.upvoted { color: #ffd700; text-shadow: 0 0 8px #ffd700; }
+        .vote-btn.downvoted { color: #ff3b3b; text-shadow: 0 0 8px #ff3b3b; }
+        #userLastMessage { font-style: italic; color: #90a4ae; text-align: right; font-size: 0.9em; padding: 5px 10px; white-space: normal; word-wrap: break-word; margin-bottom: 10px; flex-shrink: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+        .edit-icon, .copy-icon { cursor: pointer; font-style: normal; opacity: 0.6; transition: opacity 0.2s, text-shadow 0.2s; }
+        .edit-icon:hover, .copy-icon:hover { opacity: 1; text-shadow: 0 0 5px var(--glow-color); }
+        .fade-out { opacity: 0 !important; }
+        .chat-input-container { display: flex; gap: 10px; flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom); }
+        .chat-input-container input { flex: 1; margin-bottom: 0; }
+
+        /* --- NEW CSS FOR TEXT MESSAGE STYLE --- */
+        .rick-message-bubble {
+            background-color: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 10px 10px 10px 0; /* Simulates a chat bubble tail on the left */
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            max-width: 90%;
+            align-self: flex-start; /* Aligns to the left side */
+            opacity: 0; /* Start hidden for animation */
+            transform: translateY(10px); /* Start slightly offset */
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            font-size: 0.95em;
+            line-height: 1.3;
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+            word-wrap: break-word;
+            overflow-wrap: break-word; /* Ensure text wraps within the bubble */
+            white-space: normal; /* Ensure text wraps within the bubble */
+        }
+
+        .rick-message-bubble.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .rick-message-bubble.typing-indicator-bubble {
+            background-color: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        /* --- END NEW CSS --- */
+        
+        button {
+            padding: 10px 20px; background: transparent; border: 1px solid var(--accent-color);
+            border-radius: 5px; color: var(--button-text-color); cursor: pointer;
+            font-weight: bold; text-transform: uppercase; transition: all 0.3s;
+            box-shadow: 0 0 5px var(--glow-color), inset 0 0 5px var(--glow-color);
+            text-shadow: 0 0 5px #000, 0 0 8px var(--accent-color);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            background: var(--glow-color);
+            box-shadow: 0 0 25px var(--glow-color), 0 0 10px #fff, inset 0 0 5px var(--glow-color);
+            text-shadow: 0 0 5px #000, 0 0 10px #fff;
+        }
+        button:disabled { background: #333; color: #777; cursor: not-allowed; transform: none; box-shadow: none; border-color: #555; text-shadow: none; }
+        .special-font-button, .special-font-header { font-family: 'Orbitron', sans-serif !important; }
+        
+        .memory-item, .event-item, .banned-phrase-item, .chat-session-item { background: rgba(10, 25, 50, 0.6); padding: 8px; margin-bottom: 8px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--header-gradient-start); }
+        .memory-item.pinned { border-left: 3px solid #ffd700; background: rgba(50, 45, 20, 0.3); }
+        .chat-session-item.active-chat { border-color: #ffd700; box-shadow: 0 0 8px #ffd700; }
+        
+        .delete-btn { border-color: #ff3b3b; box-shadow: 0 0 5px rgba(255, 59, 59, 0.7), inset 0 0 5px rgba(255, 59, 59, 0.7); text-shadow: 0 0 5px #000, 0 0 8px #ff3b3b;}
+        .delete-btn:hover { background: rgba(255, 59, 59, 0.7); box-shadow: 0 0 25px rgba(255, 59, 59, 0.7), 0 0 10px #fff, inset 0 0 5px rgba(255, 59, 59, 0.7); }
+        .save-btn { border-color: #4caf50; box-shadow: 0 0 5px rgba(76, 175, 80, 0.7), inset 0 0 5px rgba(76, 175, 80, 0.7); }
+        .save-btn:hover { background: rgba(76, 175, 80, 0.7); box-shadow: 0 0 25px rgba(76, 175, 80, 0.7), 0 0 10px #fff, inset 0 0 5px rgba(76, 175, 80, 0.7); }
+
+        .action-btn { padding: 10px; font-size: 0.8em; }
+        .item-actions { display: flex; gap: 5px; flex-shrink: 0; margin-left: 10px; align-items: center;}
+        .pin-btn { background: none; border: none; font-size: 1.1em; cursor: pointer; color: var(--text-color); opacity: 0.7; padding: 5px; }
+        .pin-btn.pinned { color: #ffd700; opacity: 1; }
+
+        .emote-upload-container { margin-bottom: 10px; }
+        .emote-list { max-height: 300px; overflow-y: auto; background: rgba(10, 25, 50, 0.6); padding: 10px; border-radius: 5px; }
+        .emote-preview { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--accent-color); flex-shrink: 0; }
+        .status-indicator { padding: 5px 10px; border-radius: 5px; text-align: center; margin-bottom: 10px; font-size: 0.9em; text-shadow: 0 0 5px #000; }
+        .status-connected { background: rgba(0, 255, 255, 0.15); border: 1px solid var(--accent-color); box-shadow: 0 0 10px var(--glow-color); }
+        .status-disconnected { background: rgba(244, 67, 54, 0.3); border: 1px solid #f44336; box-shadow: 0 0 8px rgba(244, 67, 54, 0.5); }
+        #callBtn.active { border-color: #f44336; box-shadow: 0 0 5px rgba(255, 59, 59, 0.7), inset 0 0 5px rgba(255, 59, 59, 0.7); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(244, 67, 54, 0); } 100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); } }
+        .advanced-warning { font-size: 0.9em; text-align: center; margin: 15px 0 10px 0; color: #80d8ff; border: 1px solid #80d8ff; padding: 8px; border-radius: 5px; }
+
+        .switch-container { display: flex; align-items: center; margin-bottom: 10px; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 28px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent-color); box-shadow: 0 0 10px var(--glow-color); }
+        input:checked + .slider:before { transform: translateX(22px); }
+        .slider-label { margin-left: 10px; user-select: none; }
+        .slider-control { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+        .slider-control button { padding: 0; width: 28px; height: 28px; font-size: 1.2em; line-height: 28px; flex-shrink: 0; }
+        .slider-control input[type="range"] { flex-grow: 1; }
+        .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+        .color-grid label { font-size: 0.9em; }
+        #activeScenarioDisplay { border: 1px solid #ffd700; box-shadow: 0 0 8px rgba(255, 215, 0, 0.6); background: rgba(50, 45, 20, 0.6); flex-direction: column; align-items: flex-start; }
+        #activeScenarioDisplay button { align-self: flex-end; padding: 5px 10px; font-size: 0.8em; }
+        #metersContainer { margin-bottom: 10px; }
+        #metersToggle { background: rgba(10, 25, 50, 0.7); border: 1px solid var(--accent-color); border-radius: 10px; padding: 8px 12px; cursor: pointer; text-align: center; font-family: 'Orbitron', sans-serif; font-size: 0.9em; user-select: none; transition: background-color 0.3s; }
+        #metersToggle:hover { background: rgba(30, 45, 90, 0.9); }
+        #metersToggle .fa-solid { margin-right: 8px; }
+        #collapsibleMeters { overflow: hidden; transition: max-height 0.4s ease-out; max-height: 0; padding-top: 0; }
+        #collapsibleMeters.open { padding-top: 10px; }
+        .meter { width: 100%; background-color: rgba(10, 25, 50, 0.7); border: 1px solid var(--accent-color); border-radius: 10px; margin-bottom: 10px; padding: 4px; box-shadow: inset 0 0 8px rgba(0,0,0,0.5); position: relative; overflow: hidden; flex-shrink: 0; }
+        .meter-bar { height: 25px; border-radius: 8px; transition: width 0.5s ease-in-out; }
+        .meter-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Orbitron', sans-serif; font-size: 1.1em; text-shadow: 0 0 5px #000; white-space: nowrap; }
+        #relationshipBar { width: 0%; background: var(--accent-color); box-shadow: 0 0 10px var(--accent-color); }
+        #relationshipText { color: #cce7ff; text-shadow: 0 0 5px #000, 0 0 10px var(--accent-color); }
+        #turnedOnBar { width: 0%; background: #9c27b0; box-shadow: 0 0 10px #9c27b0; }
+        #turnedOnText { color: #e1bee7; }
+        #intoxicatedBar { width: 0%; background: #4caf50; box-shadow: 0 0 10px #4caf50; }
+        #intoxicatedText { color: #c8e6c9; }
+        .hamburger-menu { display: none; position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 2em; color: var(--header-text-color); cursor: pointer; z-index: 1001; }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; }
+        .sidebar-overlay.active { display: block; }
+        #toastNotification { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 100px); background-color: var(--panel-bg); color: var(--text-color); padding: 12px 25px; border-radius: 25px; border: 1px solid var(--accent-color); box-shadow: 0 0 20px var(--accent-color); z-index: 9999; opacity: 0; transition: transform 0.4s ease, opacity 0.4s ease; font-family: 'Orbitron', sans-serif; }
+        #toastNotification.show { transform: translate(-50%, 0); opacity: 1; }
+
+        .off-canvas-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        @media (min-width: 769px) {
+            .off-canvas-sidebar, .hamburger-menu {
+                display: none !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            html, body { overflow: auto; }
+            h1 { font-size: 1.8em; }
+            .header { padding: 15px; }
+            .hamburger-menu { display: block; }
+            .container { flex-direction: column; margin: 0; padding: 0; width: 100%; gap: 0; overflow: visible; }
+            .left-panel, .right-panel { display: none; }
+            .off-canvas-sidebar {
+                position: fixed; left: 0; top: 0; width: 80%; max-width: 320px; height: 100%;
+                background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+                z-index: 1000; transform: translateX(-100%); transition: transform 0.3s ease-in-out;
+                padding: 20px; overflow-y: auto; border-right: 2px solid var(--accent-color);
+                padding-top: calc(20px + env(safe-area-inset-top));
+            }
+            .off-canvas-sidebar.open { transform: translateX(0); }
+            .panel-content { border: none; background: transparent; padding: 0; box-shadow: none; }
+            /* IMPORTANT: Increased padding-bottom to ensure the chat history scrolls above the fixed input */
+            .center-panel { order: -1; margin: 10px; flex-grow: 1; padding-bottom: 160px; overflow-y: auto; }
+            #rickDialogueBox { font-size: 1em; }
+            .chat-input-container { position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary-bg); flex-wrap: wrap; gap: 10px; padding: 15px; border-top: 1px solid var(--accent-color); padding-bottom: calc(15px + env(safe-area-inset-bottom)); z-index: 9999; }
+            .chat-input-container input { min-width: 100%; margin-bottom: 0; }
+            .chat-input-container button { flex-grow: 1; padding: 12px 10px; }
+            #callBtn { flex-grow: 0; padding: 12px 15px !important; font-size: 1.2em !important; }
+            .chat-input-container .action-btn { padding: 12px; font-size: 1em; }
+            #blackjack-game-container { min-height: 480px; padding: 10px; margin-top: 15px; }
+            #blackjack-game-container .hand-area { min-height: 95px; }
+            #rick-pfp { width: 50px !important; height: 50px !important; top: 0 !important; right: 0 !important; }
+            #blackjack-game-container .card { width: 50px; height: 75px; }
+            #blackjack-game-container .main-suit { font-size: 1.5rem; }
+            #blackjack-game-container .card-value { font-size: 0.7em; }
+            #blackjack-game-container #game-messages { font-size: 1rem; padding: 8px 12px; }
+            #blackjack-game-container .controls button, #blackjack-game-container #bet-input { font-size: 0.7rem; padding: 10px 5px; }
+            #blackjack-game-container #bet-input { width: 60px; }
+            .bj-modal-content { max-width: 90vw; padding: 20px; }
+            .bj-modal-content h2 { font-size: 1.5rem; }
+            .bj-modal-content p { font-size: 1rem; }
+        }
+        
+        @font-face {
+            font-family: 'Supercharge';
+            src: url('https://fontmeme.com/fonts/static/233262/Supercharge.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        #blackjack-game-container {
+            --glow-color: #00ffff; --text-color: #f0f8ff; --dark-bg: #03001C; --accent-bg: #301E67; --border-color: #5B8FB9; --card-bg: #1a0a38; --font-family-main: 'Supercharge', sans-serif; --font-family-display: 'Supercharge', sans-serif; --win-color: #00c3ff; --lose-color: #ff3b3b; --push-color: #FFD700; --red-suit: #ff4d4d; --black-suit: #f0f8ff; font-family: var(--font-family-main); color: var(--text-color); width: 100%; background-color: rgba(0, 0, 0, 0.4); border: 1px solid var(--glow-color); box-shadow: 0 0 25px var(--glow-color), 0 0 10px var(--glow-color) inset; display: flex; flex-direction: column; justify-content: space-between; padding: 15px; box-sizing: border-box; position: relative; border-radius: 10px; min-height: 550px; margin-top: 20px; flex-shrink: 0; overflow: hidden;
+        }
+
+        @keyframes pulse-light {
+            0%, 100% { transform: scale(0.8); opacity: 0.7; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        #blackjack-game-container::before,
+        #blackjack-game-container::after {
+            content: ''; position: absolute; width: 100px; height: 100px; background: radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, rgba(0, 255, 255, 0) 70%); border-radius: 50%; z-index: 0; animation: pulse-light 5s infinite ease-in-out;
+        }
+
+        #blackjack-game-container::before { top: -50px; left: -50px; }
+        #blackjack-game-container::after { bottom: -50px; right: -50px; animation-delay: -2.5s; }
+        #rick-pfp { position: absolute; top: 5px; right: 5px; width: 75px; height: 75px; border-radius: 50%; border: 2px solid var(--glow-color); box-shadow: 0 0 10px var(--glow-color); z-index: 10; }
+        #blackjack-game-container .hand-area { min-height: 115px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        #blackjack-game-container .hand-label { font-size: 1rem; text-shadow: 0 0 5px var(--glow-color); margin-bottom: 8px; }
+        #blackjack-game-container .hand-label .score { font-weight: bold; color: var(--push-color); }
+        #blackjack-game-container .cards { display: flex; justify-content: center; position: relative; height: 90px; width: 100%; }
+        #blackjack-game-container .card { width: 55px; height: 82px; background-color: var(--card-bg); border: 1px solid var(--glow-color); border-radius: 6px; box-shadow: 0 0 8px rgba(0, 255, 255, 0.5); position: absolute; transition: transform 0.3s ease, left 0.3s ease; color: var(--text-color); font-size: 1rem; font-weight: bold; }
+        #blackjack-game-container .card.red { color: var(--red-suit); }
+        #blackjack-game-container .card.black { color: var(--black-suit); }
+        #blackjack-game-container .card-value { position: absolute; font-size: 0.9em; }
+        #blackjack-game-container .card-suit { position: absolute; font-size: 0.9em; }
+        #blackjack-game-container .top-left { top: 4px; left: 5px; }
+        #blackjack-game-container .bottom-right { bottom: 4px; right: 5px; transform: rotate(180deg); }
+        #blackjack-game-container .main-suit { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; opacity: 0.7; }
+        #blackjack-game-container .card.hidden { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="150" viewBox="0 0 100 150"><rect width="100" height="150" fill="%231a0a38" /><path d="M50 10 C 20 20, 20 70, 50 80 C 80 70, 80 20, 50 10 Z" fill="%2300ffff" opacity="0.2"/><path d="M50 70 C 20 80, 20 130, 50 140 C 80 130, 80 80, 50 70 Z" fill="%2300ffff" opacity="0.2"/><circle cx="50" cy="75" r="20" fill="%23301E67" opacity="0.5"/></svg>'); background-size: cover; }
+        #blackjack-game-container .card.hidden * { display: none; }
+        #blackjack-game-container #player-hands-container { width: 100%; }
+        #blackjack-game-container .player-hand-wrapper { border: 2px solid transparent; border-radius: 8px; padding: 5px 0; transition: border-color 0.3s, box-shadow 0.3s; }
+        #blackjack-game-container .player-hand-wrapper.active-hand { border-color: var(--push-color); box-shadow: 0 0 10px var(--push-color); }
+        #blackjack-game-container #game-messages { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: rgba(48, 30, 103, 0.95); color: var(--push-color); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--push-color); font-size: 1.2rem; text-align: center; z-index: 100; text-shadow: 0 0 8px var(--push-color); display: none; font-family: var(--font-family-display); }
+        #blackjack-game-container #game-messages.win { color: var(--win-color); text-shadow: 0 0 10px var(--win-color); border-color: var(--win-color); }
+        #blackjack-game-container #game-messages.lose { color: var(--lose-color); text-shadow: 0 0 10px var(--lose-color); border-color: var(--lose-color); }
+        #blackjack-game-container #chips-area { text-align: center; font-size: 1.1rem; padding: 8px; text-shadow: 0 0 5px var(--glow-color); }
+        #blackjack-game-container #chips-area #chip-count { color: var(--push-color); font-weight: bold; }
+        #blackjack-game-container #bet-amount-display { font-size: 0.9rem; color: #ccc; }
+        #blackjack-game-container .controls { display: flex; flex-direction: column; gap: 10px; }
+        #blackjack-game-container .betting-controls, #blackjack-game-container .action-controls { display: flex; justify-content: space-around; gap: 8px; align-items: center; }
+        #blackjack-game-container .controls button { flex-grow: 1; padding: 12px 8px; font-family: var(--font-family-main); font-size: 0.8rem; background-color: var(--accent-bg); color: var(--text-color); border: 2px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: background-color 0.3s, box-shadow 0.3s, transform 0.1s; text-transform: uppercase; }
+        #blackjack-game-container .controls button:active { transform: scale(0.95); }
+        #blackjack-game-container .controls button:hover { background-color: #5B8FB9; box-shadow: 0 0 10px var(--glow-color); }
+        #blackjack-game-container .controls button:disabled { background-color: #1a1a2e; color: #6c757d; border-color: #4a4e69; cursor: not-allowed; box-shadow: none; }
+        #blackjack-game-container #bet-input { width: 70px; padding: 11px 8px; margin: 0; font-family: var(--font-family-display); font-size: 1rem; text-align: center; background-color: var(--card-bg); color: var(--push-color); border: 2px solid var(--border-color); border-radius: 8px; box-shadow: inset 0 0 8px rgba(0, 255, 255, 0.4); -moz-appearance: textfield; appearance: textfield; }
+        #blackjack-game-container #bet-input::-webkit-outer-spin-button, #blackjack-game-container #bet-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        #blackjack-game-container .bet-label { font-size: 0.9rem; margin-right: 5px; text-transform: uppercase; }
+        .quick-bet-buttons button { padding: 8px 5px; font-size: 0.7rem; flex-grow: 0; min-width: 40px; }
+        #blackjack-game-container #bj-history-panel { display: none; background: rgba(0,0,0,0.5); border-radius: 5px; padding: 8px; margin-top: 10px; max-height: 100px; overflow-y: auto; font-size: 0.8rem; }
+        #blackjack-game-container .chat-input-container { margin-top: 10px; }
+        .bj-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+        .bj-modal-content { background-color: #301E67; padding: 30px; border-radius: 20px; border: 2px solid #00ffff; box-shadow: 0 0 20px #00ffff; text-align: center; font-family: 'Supercharge', sans-serif; color: #f0f8ff; }
+        .bj-modal-content h2 { margin-top: 0; font-size: 2rem; }
+        .bj-modal-content p { font-size: 1.1rem; margin-bottom: 25px; max-width: 250px; }
+        .bj-modal-content .modal-buttons { display: flex; justify-content: center; gap: 15px; }
+        .bj-modal-content button { font-family: 'Supercharge', sans-serif; font-size: 1rem; padding: 12px 25px; }
+
+    </style>
+</head>
+<body>
+    <div class="header" id="headerBanner">
+        <div class="hamburger-menu" id="hamburgerMenu">
+            <i class="fas fa-bars"></i>
+        </div>
+        <h1>Chat with Rick</h1>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="container">
+        <!-- Left Panel for Desktop -->
+        <div class="left-panel" id="desktopLeftPanel">
+            <!-- Content will be populated by script -->
+        </div>
+
+        <!-- Center Panel -->
+        <div class="center-panel" id="centerPanel">
+            <div class="chat-header">
+                <div class="section-title special-font-header">Chat Portal</div>
+                 <div class="chat-header-menu">
+                    <button id="chatActionsBtn" aria-label="Chat Actions"><i class="fas fa-ellipsis-v"></i></button>
+                    <div id="chatActionsDropdown">
+                        <!-- UPDATED DROPDOWN MENU -->
+                        <button id="saveChatBtn" onclick="saveChat()">Save Chat (Rename)</button>
+                        <button id="newChatBtn" onclick="startNewChat()">New Chat (Carry Context)</button>
+                        <button onclick="clearChatAndContext()">Clear Chat & Context</button> <!-- NEW -->
+                        <button onclick="clearHistoryOnly()">Clear Text Only</button> <!-- FIXED -->
+                    </div>
+                </div>
+            </div>
+            
+            <div id="metersContainer">
+                <div id="metersToggle">
+                    <i class="fa-solid fa-chart-simple"></i> Show/Hide Status Meters
+                </div>
+                <div id="collapsibleMeters">
+                    <div id="relationshipMeter" class="meter" title="Relationship: 0 / 100">
+                        <div id="relationshipBar" class="meter-bar"></div>
+                        <div id="relationshipText" class="meter-text">
+                            <span id="relationshipHeart" style="color: #aae2ff; text-shadow: 0 0 5px #aae2ff;"><i class="fa-solid fa-heart"></i></span>
+                            <span id="relationshipName">Crush</span>
+                        </div>
+                    </div>
+                    <div id="turnedOnMeter" class="meter" title="Turned On: 0%">
+                        <div id="turnedOnBar" class="meter-bar"></div>
+                        <div id="turnedOnText" class="meter-text">
+                            <span style="color: #ce93d8; text-shadow: 0 0 5px #ce93d8;"><i class="fa-solid fa-fire"></i></span>
+                            <span>Turned On: </span><span id="turnedOnValue">0</span>%
+                        </div>
+                    </div>
+                    <div id="intoxicatedMeter" class="meter" title="Intoxicated: 0%">
+                        <div id="intoxicatedBar" class="meter-bar"></div>
+                        <div id="intoxicatedText" class="meter-text">
+                            <span style="color: #a5d6a7; text-shadow: 0 0 5px #a5d6a7;"><i class="fa-solid fa-wine-bottle"></i></span>
+                            <span>Intoxicated: </span><span id="intoxicatedValue">0</span>%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dating-sim-view">
+                <img id="rickEmoteDisplay" src="" alt="Rick's Emote">
+                <div id="rickDialogueBox">
+                     <div id="dialogueContainer">
+                        <span id="dialogueText"></span>
+                        <div class="vote-buttons">
+                            <button class="vote-btn" onclick="regenerateResponse()" title="Regenerate Response"><i class="fa-solid fa-rotate-right"></i></button>
+                            <button id="upvoteBtn" class="vote-btn" onclick="upvoteLastRickMessage()" title="Upvote this response"><i class="fa-regular fa-thumbs-up"></i></button>
+                            <button id="downvoteBtn" class="vote-btn" onclick="downvoteLastRickMessage()" title="Downvote this response"><i class="fa-regular fa-thumbs-down"></i></button>
+                            <span class="copy-icon" title="Copy Message" onclick="copyToClipboard(this.parentElement.previousElementSibling, 'rick')">
+                                <i class="fa-solid fa-copy"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="userLastMessage"></div>
+            
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleKeyPress(event, 'main')">
+                <input type="file" id="fileInput" onchange="handleFileSelect(event)" style="display: none;" />
+                <button id="callBtn" class="action-btn" title="Start/End Call">📞</button>
+                <button onclick="document.getElementById('fileInput').click()" class="action-btn" title="Send File">📎</button>
+                <button onclick="playLastRickResponse()" class="action-btn" title="Play Last Response">📢</button>
+                <button onclick="deleteLastUserMessage()" class="delete-btn action-btn" title="Delete Your Last Message">🗑️</button>
+                <button id="sendButton" onclick="handleSendClick('main')">Send</button>
+            </div>
+            
+            <div class="blackjack-section">
+                <div class="section-title special-font-header collapsible" id="blackjackTitle">Blackjack 9</div>
+                <div class="collapsible-content" id="blackjackContent">
+                    <div id="blackjack-game-container" style="display: none;">
+                        <div class="hand-area">
+                            <img id="rick-pfp" src="https://i.imgur.com/r62q6fB.png" alt="Rick the Dealer">
+                            <div class="hand-label">Dealer's Hand (Rick): <span id="dealer-score" class="score"></span></div>
+                            <div id="dealer-cards" class="cards"></div>
+                        </div>
+                        <div id="game-messages"></div>
+                        <div class="hand-area" id="player-area">
+                            <div id="player-hands-container"></div>
+                        </div>
+                        <div id="chips-area">
+                            <div>Chips: <span id="chip-count">1000</span></div>
+                            <div id="bet-amount-display">Current Bet: 0</div>
+                        </div>
+                        <div class="controls">
+                            <div class="betting-controls" id="betting-controls">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                                    <div style="display:flex; align-items:center;">
+                                        <label for="bet-input" class="bet-label">Bet</label>
+                                        <input type="number" id="bet-input" value="10" min="10">
+                                    </div>
+                                    <div class="quick-bet-buttons" style="display: flex; gap: 5px;">
+                                        <button onclick="BlackjackGame.setBet(10)">10</button>
+                                        <button onclick="BlackjackGame.setBet(25)">25</button>
+                                        <button onclick="BlackjackGame.setBet(50)">50</button>
+                                        <button onclick="BlackjackGame.setBet('max')">Max</button>
+                                    </div>
+                                </div>
+                                <button id="deal-button">Deal</button>
+                            </div>
+                            <div class="action-controls" id="action-controls" style="display: none;">
+                                <button id="hit-button">Hit</button>
+                                <button id="stand-button">Stand</button>
+                                <button id="double-button">Double</button>
+                                <button id="split-button">Split</button>
+                            </div>
+                             <div style="display: flex; justify-content: center; gap: 10px; margin-top: 5px;">
+                                <button id="bj-sound-toggle" class="action-btn" style="font-size: 1.1em;">🔊</button>
+                                <button id="bj-history-toggle" class="action-btn">Toggle History</button>
+                            </div>
+                            <div id="bj-history-panel"></div>
+                        </div>
+
+                        <div class="chat-input-container">
+                            <input type="text" id="casinoChatInput" placeholder="Talk to Rick..." onkeypress="handleKeyPress(event, 'casino')">
+                            <button id="casinoSendButton" onclick="handleSendClick('casino')">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel for Desktop -->
+        <div class="right-panel" id="desktopRightPanel">
+            <!-- Content will be populated by script -->
+        </div>
+
+        <!-- This is the mobile-only sidebar container -->
+        <div class="off-canvas-sidebar" id="offCanvasSidebar">
+            <div class="panel-content" id="mobileLeftPanel"></div>
+            <div class="panel-content" id="mobileRightPanel"></div>
+        </div>
+    </div>
+
+    <div id="toastNotification"></div>
+    
+    <!-- Audio players for Blackjack sounds -->
+    <audio id="bj-deal-sound" src="https://www.soundjay.com/buttons/sounds/button-21.mp3" preload="auto"></audio>
+    <audio id="bj-chip-sound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3" preload="auto"></audio>
+    <audio id="bj-win-sound" src="https://www.soundjay.com/misc/sounds/coins-in-hand-2.mp3" preload="auto"></audio>
+    <audio id="bj-lose-sound" src="https://www.soundjay.com/misc/sounds/fail-wha-wha-wha.mp3" preload="auto"></audio>
+
+    <audio id="rickAudioPlayer" style="display: none;"></audio>
+    
+    <div id="insurance-modal" class="bj-modal-overlay" style="display: none;">
+        <div class="bj-modal-content">
+            <h2>Insurance?</h2>
+            <p>Dealer shows an Ace. Place a side bet of half your original bet?</p>
+            <div class="modal-buttons">
+                <button id="insure-yes">Yes</button>
+                <button id="insure-no">No</button>
+            </div>
+        </div>
+    </div>
+    <div id="game-over-modal" class="bj-modal-overlay" style="display: none;">
+        <div class="bj-modal-content">
+            <h2>Out of Chips!</h2>
+            <p id="game-over-message">Your luck has run out. Try again or leave the casino?</p>
+            <div class="modal-buttons">
+                <button id="play-again-button">Try Again</button>
+                <button id="leave-casino-button">Leave Casino</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- SCRIPT TO POPULATE PANELS ---
+        function populatePanels() {
+            const leftPanelContent = `
+                <div class="api-section">
+                    <div class="section-title special-font-header collapsible" id="apiConfigTitle">API Configuration</div>
+                    <div class="collapsible-content" id="apiConfigContent">
+                        <div id="apiStatus" class="status-indicator status-disconnected">Not Connected to OpenRouter</div>
+                        <input type="password" id="apiKey" placeholder="Enter OpenRouter API Key">
+                        <button onclick="connectAPI()">Connect OpenRouter</button>
+                        <select id="modelSelect" style="margin-top: 10px;" onchange="updateModelSelection()">
+                            <option value="meta-llama/llama-4-maverick:free">Llama 4 Maverick (Free)</option>
+                            <option value="mistralai/mistral-7b-instruct:free">Mistral 7B Instruct (Free)</option>
+                        </select>
+                        <hr style="border-color: var(--accent-color); margin: 20px 0;">
+                        <div id="elevenLabsStatus" class="status-indicator status-disconnected">Not Connected to ElevenLabs</div>
+                        <input type="password" id="elevenLabsApiKey" placeholder="Enter ElevenLabs API Key">
+                        <button onclick="connectElevenLabs()">Connect ElevenLabs</button>
+                        <select id="voiceSelect" style="margin-top: 10px;" onchange="saveVoiceSelection()"><option value="">-- Select a Voice --</option></select>
+                    </div>
+                </div>
+                <div class="chat-sessions-section">
+                    <div class="section-title special-font-header collapsible" id="chatSessionsTitle">Chat Sessions</div>
+                    <div class="collapsible-content" id="chatSessionsContent">
+                        <div id="chatSessionsList" style="max-height: 250px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+                <div class="advanced-settings-section">
+                    <div class="section-title special-font-header collapsible" id="advancedSettingsTitle">Advanced AI Settings</div>
+                    <div class="collapsible-content" id="advancedSettingsContent">
+                        <p class="advanced-warning">Do not touch unless you know what you're doing!</p>
+                        <div>
+                            <label for="temperature" class="slider-label">Temperature: <span id="temperatureValue">0.8</span></label>
+                            <div class="slider-control">
+                                <button onclick="adjustSlider('temperature', -0.1)">-</button>
+                                <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.8" oninput="updateSliderValue('temperature')">
+                                <button onclick="adjustSlider('temperature', 0.1)">+</button>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label for="topP" class="slider-label">Top P: <span id="topPValue">1.0</span></label>
+                            <div class="slider-control">
+                                <button onclick="adjustSlider('topP', -0.05)">-</button>
+                                <input type="range" id="topP" min="0" max="1" step="0.05" value="1.0" oninput="updateSliderValue('topP')">
+                                <button onclick="adjustSlider('topP', 0.05)">+</button>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label for="topK" class="slider-label">Top K: <span id="topKValue">0</span></label>
+                             <div class="slider-control">
+                                <button onclick="adjustSlider('topK', -1)">-</button>
+                                <input type="range" id="topK" min="0" max="100" step="1" value="0" oninput="updateSliderValue('topK')">
+                                <button onclick="adjustSlider('topK', 1)">+</button>
+                            </div>
+                        </div>
+                        <button onclick="saveAdvancedSettings()" style="margin-top: 15px;">Save Settings</button>
+                    </div>
+                </div>
+                <div class="customize-chat-section">
+                    <div class="section-title special-font-header collapsible" id="customizeChatTitle">Chat Customization</div>
+                    <div class="collapsible-content" id="customizeChatContent">
+                        <div class="color-grid">
+                             <label>Primary BG:</label> <input type="color" id="primaryBgColor" value="#03081a" oninput="applyCustomColors()">
+                             <label>Secondary BG:</label> <input type="color" id="secondaryBgColor" value="#0a0e27" oninput="applyCustomColors()">
+                             <label>Accent:</label> <input type="color" id="accentColor" value="#00ffff" oninput="applyCustomColors()">
+                             <label>Glow:</label> <input type="color" id="glowColor" value="#00ffff" oninput="applyCustomColors()">
+                             <label>Main Text:</label> <input type="color" id="textColor" value="#e0e0e0" oninput="applyCustomColors()">
+                             <label>Header Start:</label> <input type="color" id="headerGradientStartColor" value="#0a3d62" oninput="applyCustomColors()">
+                             <label>Header End:</label> <input type="color" id="headerGradientEndColor" value="#00ffff" oninput="applyCustomColors()">
+                             <label>Button Text:</label> <input type="color" id="buttonTextColor" value="#ffffff" oninput="applyCustomColors()">
+                             <label>Caution Text:</label> <input type="color" id="cautionTextColor" value="#ffab91" oninput="applyCustomColors()">
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button onclick="saveCustomColors()">Save Colors</button>
+                            <button onclick="resetCustomColors()" class="delete-btn">Reset</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="backup-section">
+                    <div class="section-title special-font-header collapsible" id="backupTitle">Settings Backup</div>
+                    <div class="collapsible-content" id="backupContent">
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="exportSettings()" class="save-btn">Export</button>
+                            <button onclick="document.getElementById('import-settings-input').click()">Import</button>
+                            <input type="file" id="import-settings-input" accept=".json" style="display: none;" onchange="importSettings(event)">
+                        </div>
+                    </div>
+                </div>`;
+            const rightPanelContent = `
+                <div class="memory-section">
+                    <div class="section-title collapsible special-font-header" id="memoryTitle">Memory Banks</div>
+                    <div class="collapsible-content" id="memoryContent">
+                        <input type="text" id="memorySearch" placeholder="Search memories..." onkeyup="updateMemoryDisplay()" style="margin-bottom: 5px;">
+                        <textarea id="memoryInput" placeholder="Add memory..." rows="3" onkeypress="handleMemoryKeyPress(event)"></textarea>
+                        <button onclick="addMemory()" style="margin-top: 10px;">Add Memory</button>
+                        <div id="memoryList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+                <div class="scheduling-section">
+                    <div class="section-title special-font-header collapsible" id="schedulingTitle">Scheduling</div>
+                    <div class="collapsible-content" id="schedulingContent">
+                        <input type="date" id="eventDate">
+                        <input type="time" id="eventTime">
+                        <input type="text" id="eventDescription" placeholder="Event Description..." onkeypress="handleEventKeyPress(event)">
+                        <button onclick="addEvent()">Add Event</button>
+                        <div id="eventList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+                <div class="filters-section">
+                    <div class="section-title collapsible special-font-header" id="filtersTitle">Content Filters</div>
+                    <div class="collapsible-content" id="filtersContent">
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="filterToggle" onchange="toggleFilter(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                            <label for="filterToggle" style="margin-left: 10px; cursor: pointer;">Enable Phrase Filter</label>
+                        </div>
+                        <input type="text" id="bannedPhraseInput" placeholder="Add phrase to ban..." onkeypress="handleBannedPhraseKeyPress(event)">
+                        <button onclick="addBannedPhrase()">Add Phrase</button>
+                        <div id="bannedPhrasesList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+                <div class="emote-section">
+                    <div class="section-title special-font-header collapsible" id="emoteLabTitle">Emote Lab</div>
+                    <div class="collapsible-content" id="emoteLabContent">
+                        <select id="emotionSelect">
+                            <option value="">Select Emotion to Upload</option>
+                            <option value="angry">1. Angry</option><option value="annoyed">2. Annoyed</option><option value="argumentative">3. Argumentative</option><option value="confident">4. Confident</option><option value="confused">5. Confused</option><option value="disgusted">6. Disgusted</option><option value="drunk">7. Drunk</option><option value="dumbfounded">8. Dumbfounded</option><option value="embarrassed">9. Embarrassed</option><option value="enraged">10. Enraged</option><option value="excited">11. Excited</option><option value="flirtatious">12. Flirtatious</option><option value="happy">13. Happy</option><option value="laughing">14. Laughing</option><option value="neutral">15. Neutral</option><option value="sad">16. Sad</option><option value="satisfied">17. Satisfied</option><option value="scared">18. Scared</option><option value="sentimental">19. Sentimental</option><option value="teasing">20. Teasing</option>
+                        </select>
+                        <div class="emote-upload-container">
+                            <input type="file" id="emoteUpload" accept="image/*" style="display: none;" onchange="handleEmoteUpload()">
+                            <button onclick="document.getElementById('emoteUpload').click()">Upload Emote</button>
+                        </div>
+                        <div class="emote-upload-container">
+                            <input type="text" id="bannerUrl" placeholder="Paste Banner Image URL here">
+                            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                                <button onclick="setBanner()">Set Banner</button>
+                                <button onclick="deleteBanner()" class="delete-btn">Delete</button>
+                            </div>
+                        </div>
+                        <div class="emote-upload-container">
+                            <input type="file" id="backgroundUpload" accept="image/*" style="display: none;" onchange="uploadBackground()">
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="document.getElementById('backgroundUpload').click()">Upload Page BG</button>
+                                <button onclick="deleteBackground()" class="delete-btn">Delete</button>
+                            </div>
+                        </div>
+                        <div class="emote-upload-container">
+                            <input type="file" id="chatBackgroundUpload" accept="image/*" style="display: none;" onchange="uploadChatBackground()">
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="document.getElementById('chatBackgroundUpload').click()">Upload Chat BG</button>
+                                <button onclick="deleteChatBackground()" class="delete-btn">Delete</button>
+                            </div>
+                        </div>
+                        <div class="emote-upload-container">
+                            <input type="file" id="casinoPfpUpload" accept="image/*" style="display: none;" onchange="uploadCasinoPFP()">
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="document.getElementById('casinoPfpUpload').click()">Upload Dealer PFP</button>
+                                <button onclick="deleteCasinoPFP()" class="delete-btn">Delete</button>
+                            </div>
+                        </div>
+                        <div class="section-title special-font-header" style="margin-top: 15px;">Uploaded Emotes</div>
+                        <div class="emote-list" id="emoteList"></div>
+                    </div>
+                </div>
+                <div class="portal-section">
+                    <div class="section-title special-font-header collapsible" id="portalTitle">Portal Network</div>
+                    <div class="collapsible-content" id="portalContent">
+                        <div class="portal-buttons-container">
+                            <button onclick="travelTo('the Spa', 'You are at a luxurious, calming alien spa. The air is filled with relaxing scents and soft music.')">Portal to Spa</button>
+                            <button onclick="travelTo('Florzon', 'You are on Florzon, a bizarre planet with sentient flora and a vibrant, slightly dangerous ecosystem.')">Portal to Florzon</button>
+                            <button onclick="travelTo('the Lab', 'You are back in Rick\\'s garage lab. It is cluttered with inventions, alien parts, and empty bottles.')">Portal to Lab</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-section">
+                    <div class="section-title special-font-header collapsible" id="scenarioLabTitle">Scenario Lab</div>
+                    <div class="collapsible-content" id="scenarioLabContent">
+                        <input type="text" id="scenarioSearch" placeholder="Search scenarios..." onkeyup="updateScenarioDisplay()" style="margin-bottom: 5px;">
+                        <textarea id="scenarioInput" placeholder="Describe the scene..." rows="4"></textarea>
+                        <button onclick="addScenario()" id="addScenarioBtn">Save as New Scenario</button>
+                        <input type="hidden" id="editingScenarioIndex" value="-1">
+                        <div id="activeScenarioContainer" style="display: none; margin-top: 15px;">
+                            <div class="section-title special-font-header" style="font-size: 1em; margin-bottom: 5px;">Active Scenario</div>
+                            <div id="activeScenarioDisplay" class="memory-item">
+                                <span id="activeScenarioText"></span>
+                                <button class="delete-btn" onclick="deactivateScenario()">Deactivate</button>
+                            </div>
+                        </div>
+                        <div class="section-title special-font-header" style="margin-top: 15px;">Saved Scenarios</div>
+                        <div id="savedScenariosList" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+                <div class="memory-section">
+                    <div class="section-title special-font-header collapsible" id="directiveTitle">Response Directive</div>
+                    <div class="collapsible-content" id="directiveContent">
+                        <p class="caution-text" style="text-align: left; margin: 0 0 10px 0; color: var(--text-color);">Persistent instructions for Rick's behavior in this chat. (Max 500 chars)</p>
+                        <textarea id="responseDirectiveInput" placeholder="e.g., 'You are feeling particularly cheerful and optimistic today.'" rows="5" maxlength="500"></textarea>
+                        <button onclick="saveResponseDirective()">Save Directive</button>
+                    </div>
+                </div>
+                <div class="supercharge-section">
+                    <div class="section-title special-font-header collapsible" id="superchargeTitle">Supercharge Lab</div>
+                    <div class="collapsible-content" id="superchargeContent">
+                        <button onclick="resetAllData()" class="delete-btn">RESET ALL DATA</button>
+                        <p class="caution-text">Caution: This will permanently delete ALL chats, memories, emotes, scheduled events, and custom images. API keys will not be affected.</p>
+                        <button onclick="resetCasinoData()" class="delete-btn" style="margin-top: 10px;">RESET CASINO DATA</button>
+                        <p class="caution-text">This will reset your Blackjack chips and cooldown timer.</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('desktopLeftPanel').innerHTML = leftPanelContent;
+            document.getElementById('mobileLeftPanel').innerHTML = leftPanelContent;
+            document.getElementById('desktopRightPanel').innerHTML = rightPanelContent;
+            document.getElementById('mobileRightPanel').innerHTML = rightPanelContent;
+        }
+
+        document.addEventListener('DOMContentLoaded', populatePanels);
+
+        // --- GLOBAL APP STATE (NON-CHAT SPECIFIC) ---
+        let apiKey, selectedModel, emotes, headerBanner, customBackground, elevenLabsApiKey, chatBackground, bannedPhrases, isFilterEnabled;
+        let selectedVoiceId;
+        let temperature, topP, topK, customColors, savedScenarios;
+        let lastBlackjackHand = null;
+        let attachedFile = null;
+        
+        // --- CHAT SESSION MANAGEMENT ---
+        let chatSessions = [];
+        let currentChat = null;
+
+        // --- OTHER GLOBAL VARIABLES ---
+        let isInitialLoad = true;
+        let isStreamingText = false;
+        let streamIntervalId = null;
+        let isCallActive = false;
+        let recognition;
+        let isPlaying = false;
+        let userSpeaking = false;
+        let speechTimeout;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        window.onload = function() {
+            loadApplicationState();
+            updateAllUI();
+            isInitialLoad = false;
+            
+            setupCollapsibles();
+            setupSidebar();
+            setupQolListeners();
+            BlackjackGame.init();
+            setInterval(checkScheduledEvents, 60000);
+        };
+        
+        // **NEW FUNCTION: Text Sanitization**
+        function sanitizeText(text) {
+            if (typeof text !== 'string') return '';
+            // 1. Remove common strikethrough/filter tags
+            text = text.replace(/\[\/?filter\]/ig, ''); // Common filter tags
+            text = text.replace(/~~/g, ''); // Markdown strikethrough
+            text = text.replace(/<s[^>]*>/ig, '').replace(/<\/s>/ig, ''); // HTML <s> tag
+            text = text.replace(/<del[^>]*>/ig, '').replace(/<\/del>/ig, ''); // HTML <del> tag
+            
+            // 2. Remove other common markdown tags that are often misused/unwanted
+            text = text.replace(/\*\*\*(.*?)\*\*\*/g, '$1'); // ***bold and italic***
+            text = text.replace(/\*\*(.*?)\*\*/g, '$1');   // **bold**
+            text = text.replace(/\*(.*?)\*/g, '$1');     // *italic*
+            text = text.replace(/__(.*?)__/g, '$1');     // __underline/bold__
+            text = text.replace(/_(.*?)_/g, '$1');       // _italic_
+            
+            return text.trim();
+        }
+
+        function setupQolListeners() {
+            const actionsBtn = document.getElementById('chatActionsBtn');
+            const actionsDropdown = document.getElementById('chatActionsDropdown');
+            actionsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                actionsDropdown.style.display = actionsDropdown.style.display === 'block' ? 'none' : 'block';
+            });
+            document.addEventListener('click', () => {
+                if (actionsDropdown.style.display === 'block') {
+                    actionsDropdown.style.display = 'none';
+                }
+            });
+
+            const metersToggle = document.getElementById('metersToggle');
+            const collapsibleMeters = document.getElementById('collapsibleMeters');
+            metersToggle.addEventListener('click', () => {
+                collapsibleMeters.classList.toggle('open');
+                if (collapsibleMeters.classList.contains('open')) {
+                    collapsibleMeters.style.maxHeight = collapsibleMeters.scrollHeight + 'px';
+                } else {
+                    collapsibleMeters.style.maxHeight = '0';
+                }
+            });
+
+            const chatInput = document.getElementById('chatInput');
+            // FIX for mobile typing issue: Scroll the chat history to the bottom on focus.
+            chatInput.addEventListener('focus', () => {
+                const centerPanel = document.getElementById('centerPanel');
+                // Timeout to allow the virtual keyboard to pop up and resize the viewport
+                setTimeout(() => {
+                    // Scroll the chat history container to the bottom
+                    centerPanel.scrollTop = centerPanel.scrollHeight;
+                }, 300);
+            });
+            
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowUp' && chatInput.value === '') {
+                    const lastUserMessage = [...currentChat.messageHistory].reverse().find(m => m.sender === 'user');
+                    if(lastUserMessage) {
+                        e.preventDefault();
+                        chatInput.value = lastUserMessage.text;
+                    }
+                }
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.getElementById('insurance-modal').style.display = 'none';
+                    document.getElementById('game-over-modal').style.display = 'none';
+                }
+            });
+
+            document.getElementById('callBtn').addEventListener('click', toggleCall);
+        }
+
+        function updateBlackjackContext(context) { lastBlackjackHand = context; }
+        function resetCasinoData() {
+            if (confirm("This will immediately reset your Blackjack chips to 1000 and clear the cooldown timer. Are you sure?")) {
+                localStorage.removeItem('bj_chipResetTimestamp');
+                BlackjackGame.forceReset();
+                showToast('Casino data has been reset.');
+            }
+        }
+
+        function loadApplicationState() {
+            apiKey = localStorage.getItem('openRouterApiKey') || '';
+            selectedModel = localStorage.getItem('selectedModel') || 'meta-llama/llama-4-maverick:free';
+            emotes = JSON.parse(localStorage.getItem('rickEmotes')) || {};
+            headerBanner = localStorage.getItem('headerBanner') || '';
+            customBackground = localStorage.getItem('customBackground') || '';
+            elevenLabsApiKey = localStorage.getItem('elevenLabsApiKey') || '';
+            selectedVoiceId = localStorage.getItem('elevenLabsSelectedVoice') || '';
+            chatBackground = localStorage.getItem('chatBackground') || '';
+            bannedPhrases = JSON.parse(localStorage.getItem('bannedPhrases')) || [];
+            isFilterEnabled = localStorage.getItem('isFilterEnabled') === 'true';
+            temperature = parseFloat(localStorage.getItem('ai_temperature')) || 0.8;
+            topP = parseFloat(localStorage.getItem('ai_top_p')) || 1.0;
+            topK = parseInt(localStorage.getItem('ai_top_k')) || 0;
+            customColors = JSON.parse(localStorage.getItem('customColors')) || null;
+            savedScenarios = JSON.parse(localStorage.getItem('savedScenarios')) || [];
+            migrateOldData();
+            const storedSessions = JSON.parse(localStorage.getItem('rickChatSessions'));
+            let currentChatId = null;
+            if (storedSessions && Array.isArray(storedSessions.sessions)) {
+                chatSessions = storedSessions.sessions;
+                currentChatId = storedSessions.currentChatId;
+            }
+            if (chatSessions.length === 0) {
+                const newChat = createNewChatObject();
+                chatSessions.push(newChat);
+                currentChatId = newChat.id;
+            }
+            currentChat = chatSessions.find(c => c.id === currentChatId);
+            if (!currentChat) currentChat = chatSessions[0];
+            // Ensure memories are in the new object format
+            if(currentChat.memories && currentChat.memories.length > 0 && typeof currentChat.memories[0] === 'string') {
+                currentChat.memories = currentChat.memories.map(text => ({ text, pinned: false }));
+            }
+            saveChatSessions();
+        }
+        function saveChatSessions() {
+            localStorage.setItem('rickChatSessions', JSON.stringify({
+                sessions: chatSessions,
+                currentChatId: currentChat.id
+            }));
+        }
+        function createNewChatObject(previousChat = null) {
+             const newId = Date.now();
+             const name = previousChat ? `Chat ${new Date(newId).toLocaleString()}` : 'New Chat';
+             
+             // Context to carry over if previousChat is provided
+             const relationshipPoints = previousChat ? previousChat.relationshipPoints : 0;
+             const turnedOnLevel = previousChat ? previousChat.turnedOnLevel : 0;
+             const intoxicatedLevel = previousChat ? previousChat.intoxicatedLevel : 0;
+             const memories = previousChat ? currentChat.memories.map(m => ({...m})) : [];
+             const responseDirective = previousChat ? previousChat.responseDirective : '';
+             const activeScenarioIndex = previousChat ? previousChat.activeScenarioIndex : -1;
+
+             return {
+                id: newId, name: name, messageHistory: [],
+                upvotedResponses: [], downvotedResponses: [], memories: memories, scheduledEvents: [],
+                activeScenarioIndex: activeScenarioIndex, 
+                responseDirective: responseDirective,
+                relationshipPoints: relationshipPoints, 
+                turnedOnLevel: turnedOnLevel, 
+                intoxicatedLevel: intoxicatedLevel,
+             };
+        }
+        function switchChat(chatId) {
+            if (currentChat.id === chatId) return;
+            const newChat = chatSessions.find(c => c.id === chatId);
+            if (newChat) {
+                currentChat = newChat;
+                saveChatSessions();
+                updateAllChatSpecificUI();
+            }
+        }
+        
+        function updateAllUI() {
+            document.querySelectorAll('#apiKey').forEach(el => el.value = apiKey);
+            document.querySelectorAll('#modelSelect').forEach(el => el.value = selectedModel);
+            document.querySelectorAll('#bannerUrl').forEach(el => el.value = headerBanner);
+            document.querySelectorAll('#elevenLabsApiKey').forEach(el => el.value = elevenLabsApiKey);
+            document.querySelectorAll('#filterToggle').forEach(el => el.checked = isFilterEnabled);
+
+            if (headerBanner) document.getElementById('headerBanner').style.backgroundImage = `url('${headerBanner}')`;
+            if (customBackground) document.body.style.backgroundImage = `url('${customBackground}')`;
+            if (chatBackground) document.getElementById('centerPanel').style.backgroundImage = `url('${chatBackground}')`;
+            const customPFP = localStorage.getItem('casinoRickPFP');
+            if (customPFP) document.getElementById('rick-pfp').src = customPFP;
+
+            document.querySelectorAll('#apiStatus').forEach(el => {
+                if (apiKey) {
+                    el.className = 'status-indicator status-connected';
+                    el.textContent = 'Connected to OpenRouter';
+                }
+            });
+            if (elevenLabsApiKey) connectElevenLabs();
+
+            updateEmoteList();
+            updateBannedPhrasesDisplay();
+            loadAdvancedSettings();
+            loadAndApplyCustomColors();
+            updateAllChatSpecificUI();
+        }
+        function updateAllChatSpecificUI() {
+            updateViewFromHistory();
+            updateMemoryDisplay();
+            displayScheduledEvents();
+            updateScenarioDisplay();
+            updateResponseDirectiveDisplay();
+            updateRelationshipMeter();
+            updateTurnedOnMeter();
+            updateIntoxicatedMeter();
+            updateChatSessionsDisplay();
+        }
+
+        function startNewChat() {
+            if (confirm("Are you sure you want to start a new chat? Your memories, response directive, and relationship status will carry over.")) {
+                const newChat = createNewChatObject(currentChat); 
+                chatSessions.unshift(newChat);
+                switchChat(newChat.id);
+                showToast("New chat started with context inherited.");
+            }
+        }
+
+        function clearChatAndContext() {
+            if (confirm("WARNING: This will delete all messages, and reset your relationship status, intoxication, scenario, directive, and up/downvotes for THIS chat session. Your saved MEMORIES and SCENARIOS will be preserved.")) {
+                
+                const oldChatIndex = chatSessions.findIndex(c => c.id === currentChat.id);
+                if (oldChatIndex === -1) return; 
+                
+                // 1. Create a new blank chat object, do not pass context
+                const freshChat = createNewChatObject(null);
+                
+                // 2. Preserve only the memories from the old chat (Rick's long term memory)
+                freshChat.memories = currentChat.memories.map(m => ({...m}));
+
+                // 3. Preserve the name, appending (Reset) if it's not a default name
+                freshChat.name = currentChat.name.startsWith("Chat ") ? `Chat ${new Date(freshChat.id).toLocaleString()}` : currentChat.name + " (Reset)";
+                
+                // 4. Replace the current chat object in the array with the new, fresh one
+                chatSessions[oldChatIndex] = freshChat;
+                currentChat = freshChat;
+                
+                saveChatSessions();
+                updateAllChatSpecificUI();
+                showToast("Chat and context cleared. Starting fresh session.");
+            }
+        }
+
+        function saveChat() {
+            const newName = prompt("Enter a name for this chat session:", currentChat.name);
+            if (newName && newName.trim() !== "") {
+                currentChat.name = newName.trim();
+                saveChatSessions();
+                updateChatSessionsDisplay();
+                showToast("Chat renamed!");
+            }
+        }
+        function renameChat(chatId) {
+            const chat = chatSessions.find(c => c.id === chatId);
+            if (!chat) return;
+            const newName = prompt("Enter a new name:", chat.name);
+            if (newName && newName.trim() !== "") {
+                chat.name = newName.trim();
+                saveChatSessions();
+                updateChatSessionsDisplay();
+                showToast("Chat renamed!");
+            }
+        }
+        function deleteChat(chatId) {
+            if (!confirm("Are you sure you want to permanently delete this chat?")) return;
+            const indexToDelete = chatSessions.findIndex(c => c.id === chatId);
+            if (indexToDelete === -1) return;
+            chatSessions.splice(indexToDelete, 1);
+            if (currentChat.id === chatId) {
+                if (chatSessions.length > 0) switchChat(chatSessions[0].id);
+                else {
+                    const newChat = createNewChatObject();
+                    chatSessions.push(newChat);
+                    switchChat(newChat.id);
+                }
+            } else {
+                 saveChatSessions();
+                 updateChatSessionsDisplay();
+            }
+            showToast("Chat deleted.");
+        }
+        function updateChatSessionsDisplay() {
+            document.querySelectorAll('#chatSessionsList').forEach(list => {
+                list.innerHTML = '';
+                chatSessions.forEach(chat => {
+                    const item = document.createElement('div');
+                    item.className = 'chat-session-item' + (chat.id === currentChat.id ? ' active-chat' : '');
+                    item.innerHTML = `
+                        <span style="flex-grow: 1; word-break: break-word; cursor: pointer;" onclick="switchChat(${chat.id})">${chat.name}</span>
+                        <div class="item-actions">
+                            <button class="action-btn" title="Rename" onclick="renameChat(${chat.id})">✏️</button>
+                            <button class="delete-btn action-btn" title="Delete" onclick="deleteChat(${chat.id})">🗑️</button>
+                        </div>`;
+                    list.appendChild(item);
+                });
+                refreshCollapsible(list);
+            });
+        }
+
+        async function handleSendClick(source = 'main') {
+            const inputId = source === 'casino' ? 'casinoChatInput' : 'chatInput';
+            const input = document.getElementById(inputId);
+            if (input.disabled) return;
+            const message = input.value.trim();
+            if ((!message && !attachedFile) || isStreamingText) return;
+            addMessageToHistory('user', message, attachedFile);
+            saveChatSessions();
+            updateViewFromHistory();
+            input.value = '';
+            attachedFile = null;
+            document.getElementById('chatInput').placeholder = 'Type your message...';
+            await getRickResponse(message);
+        }
+
+        async function getRickResponse(userMessage, isRegeneration = false) {
+            if (!apiKey) {
+                const errorMsg = "[emotion: annoyed] You forgot the API Key, genius.";
+                addMessageToHistory('rick', errorMsg);
+                updateViewFromHistory();
+                saveChatSessions();
+                return errorMsg; 
+            }
+            
+            if (!isRegeneration) {
+                 addMessageToHistory('system', 'Rick is typing...');
+                 updateViewFromHistory();
+            } else {
+                document.getElementById('dialogueText').innerHTML = `<div class="typing-indicator rick-message-bubble typing-indicator-bubble visible">Rick is typing<span>.</span><span>.</span><span>.</span></div>`;
+            }
+
+            setChatInputDisabled(true);
+            let responseText = "";
+            try {
+                responseText = await callOpenRouter(userMessage);
+                const isMultiMessage = responseText.includes('|||');
+                const rawResponse = responseText;
+
+                if (isRegeneration) {
+                    currentChat.messageHistory.pop(); // Remove the old Rick response
+                } else {
+                    currentChat.messageHistory.pop(); // Remove "Rick is typing..."
+                }
+
+                if (isMultiMessage) {
+                    const emotionMatch = rawResponse.trim().match(/^\[emotion:\s*([\w-]+)\]/i);
+                    const emotionKey = (emotionMatch && emotionMatch[1]) ? emotionMatch[1].toLowerCase().trim() : 'neutral';
+                    let messages = rawResponse.replace(emotionMatch ? emotionMatch[0] : '', '').trim().split('|||').map(m => m.trim()).filter(m => m.length > 0);
+                    // Prepend emotion tag back to the first clean message text
+                    messages[0] = (emotionMatch ? emotionMatch[0] : '') + messages[0];
+
+                    streamMultiMessage(messages, rawResponse, emotionKey);
+                    
+                } else {
+                    // Fallback to single-message mode 
+                    addMessageToHistory('rick', rawResponse);
+                    const emotionMatch = rawResponse.trim().match(/^\[emotion:\s*([\w-]+)\]/i);
+                    if (emotionMatch && emotionMatch[1]) adjustRelationshipBasedOnEmotion(emotionMatch[1].toLowerCase());
+                    adjustDynamicMeters(userMessage, rawResponse);
+                    updateViewFromHistory();
+                }
+
+            } catch (error) {
+                console.error("Error fetching response:", error);
+                currentChat.messageHistory.pop();
+                responseText = `[emotion: annoyed] *burps* Portal's acting up: "${error.message}"`;
+                addMessageToHistory('rick', responseText);
+                updateViewFromHistory();
+            } finally {
+                setChatInputDisabled(false);
+                saveChatSessions();
+                return responseText; 
+            }
+        }
+
+        function streamMultiMessage(messagesWithTag, rawText, emotionKey) {
+            isStreamingText = true;
+            const textElement = document.getElementById('dialogueText');
+            const emoteDisplay = document.getElementById('rickEmoteDisplay');
+            textElement.innerHTML = '';
+            
+            // Extract the emotion tag from the first message
+            const firstMessage = messagesWithTag[0];
+            const emotionMatch = firstMessage.match(/^\[emotion:\s*([\w-]+)\]/i);
+            
+            // Apply sanitization to each message after splitting, then filter out empty ones
+            const cleanMessages = messagesWithTag.map((msg, index) => {
+                let cleanedMsg = sanitizeText(msg); 
+                if (index === 0 && emotionMatch) return cleanedMsg.replace(emotionMatch[0], '').trim();
+                return cleanedMsg;
+            }).filter(msg => msg.length > 0); // CRITICAL: Filter out any resulting empty messages 
+
+
+            // Set emote based on emotion from the first message
+            let emoteSrc = emotes[emotionKey] || null;
+            if (emoteSrc) {
+                emoteDisplay.src = emoteSrc;
+                emoteDisplay.style.display = 'block';
+            } else emoteDisplay.style.display = 'none';
+
+            emoteDisplay.classList.remove('fade-out');
+            document.getElementById('rickDialogueBox').classList.remove('fade-out');
+
+            let i = 0;
+            const displayNextMessage = () => {
+                if (i < cleanMessages.length) {
+                    const messageText = cleanMessages[i];
+                    
+                    const bubble = document.createElement('div');
+                    bubble.className = 'rick-message-bubble';
+                    bubble.textContent = messageText;
+                    textElement.appendChild(bubble);
+                    bubble.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+                    setTimeout(() => { bubble.classList.add('visible'); }, 50);
+
+                    if (i < cleanMessages.length - 1) {
+                         const indicator = document.createElement('div');
+                         indicator.className = 'rick-message-bubble typing-indicator-bubble visible';
+                         indicator.innerHTML = `<div class="typing-indicator"><span>.</span><span>.</span><span>.</span></div>`;
+                         textElement.appendChild(indicator);
+                         indicator.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                         
+                         setTimeout(() => { 
+                            // Only remove the indicator if it hasn't been removed already (e.g. by a new message/action)
+                            if (textElement.contains(indicator)) textElement.removeChild(indicator); 
+                            displayNextMessage(); 
+                         }, 1500);
+                    } else {
+                        // Last message finished
+                        isStreamingText = false;
+                        
+                        // Finalize the message in history (rawText includes emotion and ||| delimiters)
+                        addMessageToHistory('rick', rawText);
+                        
+                        // Re-render the final, editable bubble structure
+                        const lastMessageTimestamp = currentChat.messageHistory.at(-1).timestamp;
+                        const fullEditableText = cleanMessages.map(msg => `<div class="rick-message-bubble visible"><span contenteditable="true" onkeydown="handleEditEnter(event, ${lastMessageTimestamp})" onblur="handleMessageEdit(event, ${lastMessageTimestamp})" data-timestamp="${lastMessageTimestamp}">${msg}</span></div>`).join('');
+                        textElement.innerHTML = fullEditableText;
+                        
+                        updateActionButtonsAfterStream(); // Re-enable vote buttons and input
+                        adjustRelationshipBasedOnEmotion(emotionKey);
+                        // The user message is the second to last message in the history now
+                        const lastUserMessage = currentChat.messageHistory.at(-2);
+                        if (lastUserMessage) adjustDynamicMeters(lastUserMessage.text, rawText);
+                        saveChatSessions();
+                    }
+                    i++;
+                }
+            };
+            
+            displayNextMessage();
+        }
+
+        function updateActionButtonsAfterStream() {
+            const voteButtons = document.querySelectorAll('.vote-btn, .copy-icon');
+            voteButtons.forEach(btn => btn.style.display = 'block');
+            const lastRickMessage = currentChat.messageHistory.at(-1);
+            if (!lastRickMessage) return; // Guard clause in case of error/empty history
+            const upvoteBtn = document.getElementById('upvoteBtn');
+            const downvoteBtn = document.getElementById('downvoteBtn');
+            upvoteBtn.classList.toggle('upvoted', !!lastRickMessage.upvoted);
+            upvoteBtn.innerHTML = lastRickMessage.upvoted ? '<i class="fa-solid fa-thumbs-up"></i>' : '<i class="fa-regular fa-thumbs-up"></i>';
+            downvoteBtn.classList.toggle('downvoted', !!lastRickMessage.downvoted);
+            downvoteBtn.innerHTML = lastRickMessage.downvoted ? '<i class="fa-solid fa-thumbs-down"></i>' : '<i class="fa-regular fa-thumbs-down"></i>';
+        }
+
+        async function callOpenRouter(userMessage) {
+            let pinnedMemories = currentChat.memories.filter(m => m.pinned).map(m => m.text);
+            let regularMemories = currentChat.memories.filter(m => !m.pinned).map(m => m.text);
+
+            let systemPrompt = `You are Rick Sanchez C-137. You MUST start every response with an emotion tag like [emotion: name]. Available emotions: angry, annoyed, argumentative, confident, confused, disgusted, drunk, dumbfounded, embarrassed, enraged, excited, flirtatious, happy, laughing, neutral, sad, satisfied, scared, sentimental, teasing. Use [emotion: neutral] if no other fits.`;
+            
+            // --- CRITICAL INSTRUCTION FOR SHORT, MULTI-MESSAGE RESPONSE ---
+            systemPrompt += `\n\nCRITICAL INSTRUCTION: Your total response must be split into 2 to 5 extremely short, punchy messages, separated by the delimiter " ||| ". Do NOT use line breaks (\\n) between the messages. The emotion tag must only be in the very first message. Example: [emotion: laughing] Wubba lubba dub dub! ||| That's the smartest thing I've heard all day, Morty. ||| *burp* Now go get me a plunger.`;
+            // -----------------------------------------------------------
+
+            if(currentChat.responseDirective) {
+                systemPrompt += `\n\nCRITICAL USER DIRECTIVE: You must adhere to the following instruction: "${currentChat.responseDirective}"`;
+            }
+            if (currentChat.activeScenarioIndex > -1 && savedScenarios[currentChat.activeScenarioIndex]) {
+                systemPrompt += `\n\nCRITICAL SCENARIO: ${savedScenarios[currentChat.activeScenarioIndex].text}. You must act as if this is the current reality.`;
+            }
+            if (lastBlackjackHand) {
+                const handToString = (hand) => hand.map(c => c.value === 'A' ? 'Ace' : c.value).join(', ');
+                let context = `\n\nBLACKJACK GAME CONTEXT: You are the dealer at the 'Blackjack 9' casino.`;
+                if (lastBlackjackHand.status === 'in-progress') {
+                    context += ` The game is in progress. Your showing card is a ${handToString(lastBlackjackHand.dealerHand)}.`;
+                    lastBlackjackHand.playerHands.forEach((hand, index) => {
+                        context += ` The player's hand ${lastBlackjackHand.playerHands.length > 1 ? '#' + (index+1) : ''} is ${handToString(hand.cards)} with a score of ${calculateScore(hand.cards)}.`;
+                    });
+                    context += ` The player is talking to you before making their next move.`;
+                } else if (lastBlackjackHand.status === 'finished') {
+                    const { playerHands, dealerHand, result } = lastBlackjackHand;
+                    context += ` The last hand just finished. Your (dealer) hand was ${handToString(dealerHand)} with a score of ${result.dealerScore}.`;
+                    playerHands.forEach((hand, index) => {
+                        context += ` The player's hand ${playerHands.length > 1 ? '#' + (index+1) : ''} was ${hand.cards.map(c => c.value).join(', ')} with a score of ${hand.score}, and the result was '${hand.result}'.`;
+                    });
+                    context += ` Keep this recent game outcome in mind for your response.`;
+                }
+                systemPrompt += context;
+            }
+            if (pinnedMemories.length > 0) systemPrompt += "\n\nCRITICAL PINNED Memories (Never Forget These): " + pinnedMemories.join('. ');
+            if (regularMemories.length > 0) systemPrompt += "\n\nMemories: " + regularMemories.slice(-15).join('. ');
+            if (currentChat.upvotedResponses.length > 0) {
+                // BUG FIX: Clean up the upvoted responses from the ||| delimiter before sending to the model
+                const examples = currentChat.upvotedResponses.slice(-5).map(r => `- ${r.replace(/^\[emotion:\s*([\w-]+)\]\s*/i, '').replace(/\|\|\|/g, '. ').trim()}`).join('\n');
+                systemPrompt += `\n\nHere are examples of response styles the user LIKES:\n${examples}`;
+            }
+            if (currentChat.downvotedResponses.length > 0) {
+                // BUG FIX: Clean up the downvoted responses from the ||| delimiter before sending to the model
+                const examples = currentChat.downvotedResponses.slice(-5).map(r => `- ${r.replace(/^\[emotion:\s*([\w-]+)\]\s*/i, '').replace(/\|\|\|/g, '. ').trim()}`).join('\n');
+                systemPrompt += `\n\nCRITICAL INSTRUCTION: The user DISLIKES these responses. AVOID this style:\n${examples}`;
+            }
+            if (isFilterEnabled && bannedPhrases.length > 0) systemPrompt += "\n\nCRITICAL INSTRUCTION: You are strictly forbidden from using any of these exact phrases: '" + bannedPhrases.join("', '") + "'.";
+            if (attachedFile) systemPrompt += `\n\nThe user has attached a file named '${attachedFile.name}'. You can "see" this file. Acknowledge and comment on the content of the file.`;
+            systemPrompt += "\n\nCRITICAL REMINDER: Your absolute highest priority is to start your response with an emotion tag that accurately matches the content. Do not fail to do this. Remember to split the entire response using the ' ||| ' delimiter.";
+
+            // FIX: Clean up the history messages sent to the model, especially from the '|||' delimiter.
+            const conversationHistory = currentChat.messageHistory
+                .slice(-20) // Keep the last user message for context
+                .filter(msg => msg.sender !== 'system')
+                .map(msg => {
+                    let content = msg.text.replace(/^\[emotion:\s*([\w-]+)\]\s*/i, '').trim();
+                    
+                    if (msg.sender === 'rick') {
+                        // CRITICAL FIX: Replace the multi-message delimiter from history so the model sees a single, clean response.
+                        content = content.replace(/\|\|\|/g, '. ').trim();
+                    }
+                    
+                    if (msg.sender === 'user' && msg.attachment) {
+                        content += ` [User uploaded a file: ${msg.attachment.name}]`;
+                    }
+
+                    return {
+                        role: msg.sender === 'rick' ? 'assistant' : 'user',
+                        content: content
+                    };
+                });
+            
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': window.location.href, 'X-Title': 'Rick Sanchez Chat' },
+                body: JSON.stringify({ model: selectedModel, messages: [ { role: "system", content: systemPrompt }, ...conversationHistory ], temperature: temperature, top_p: topP, max_tokens: 100, top_k: topK > 0 ? topK : undefined }) // max_tokens lowered
+            });
+            lastBlackjackHand = null;
+            if (!response.ok) { const errorData = await response.json(); throw new Error(errorData.error?.message || `API Error: ${response.status}`); }
+            const data = await response.json();
+            let responseContent = data?.choices?.[0]?.message?.content ?? "[emotion: confused] Ugh, the citadel's network is fritzing out. Ask me again.";
+            
+            // FIX: Sanitize the raw response to remove strikethrough and filter tags
+            responseContent = sanitizeText(responseContent);
+
+            if (!responseContent.trim().toLowerCase().startsWith('[emotion:')) responseContent = '[emotion: neutral] ' + responseContent;
+            return responseContent;
+        }
+
+        function addMessageToHistory(sender, text, attachment = null) {
+            currentChat.messageHistory.push({ sender, text, attachment, timestamp: Date.now(), upvoted: false, downvoted: false });
+            if (currentChat.messageHistory.length > 50) currentChat.messageHistory.shift();
+        }
+        
+        function updateViewFromHistory(isVoteUpdate = false) {
+            const dialogueBox = document.getElementById('rickDialogueBox');
+            const emoteDisplay = document.getElementById('rickEmoteDisplay');
+            const dialogueText = document.getElementById('dialogueText');
+            const userMessageDisplay = document.getElementById('userLastMessage');
+            
+            if (!isVoteUpdate) {
+                emoteDisplay.classList.add('fade-out');
+                dialogueBox.classList.add('fade-out');
+            }
+            
+            const history = currentChat.messageHistory;
+
+            setTimeout(() => {
+                const voteButtons = document.querySelectorAll('.vote-btn, .copy-icon');
+                voteButtons.forEach(btn => btn.style.display = 'none');
+
+                const lastMessage = history.length > 0 ? history[history.length - 1] : null;
+                const lastUserMessage = [...history].reverse().find(m => m.sender === 'user');
+                const lastRickMessage = [...history].reverse().find(m => m.sender === 'rick');
+
+                if (!isVoteUpdate) {
+                    let userMessageHTML = '';
+                    if (lastUserMessage) {
+                        const messageSpan = `<span contenteditable="true" onkeydown="handleEditEnter(event, ${lastUserMessage.timestamp})" onblur="handleMessageEdit(event, ${lastUserMessage.timestamp})" data-timestamp="${lastUserMessage.timestamp}">${lastUserMessage.text}</span>`;
+                        const editIcon = `<span class="edit-icon" title="Edit Message" onclick="this.previousElementSibling.focus()">✏️</span>`;
+                        const copyIcon = `<span class="copy-icon" title="Copy Message" onclick="copyToClipboard(this.previousElementSibling.previousElementSibling, 'user')"><i class="fa-solid fa-copy"></i></span>`;
+                        userMessageHTML = `You: ${messageSpan} ${editIcon} ${copyIcon}`;
+                        if (lastUserMessage.attachment) {
+                            userMessageHTML += `<div class="user-attachment"><img src="${lastUserMessage.attachment.data}" alt="${lastUserMessage.attachment.name}" onclick="window.open('${lastUserMessage.attachment.data}')"/></div>`;
+                        }
+                    }
+                    userMessageDisplay.innerHTML = userMessageHTML;
+                }
+
+                if (lastMessage && lastMessage.sender === 'system' && !isVoteUpdate) {
+                    if (lastMessage.text === 'Rick is typing...') {
+                        dialogueText.innerHTML = `<div class="typing-indicator rick-message-bubble typing-indicator-bubble visible">Rick is typing<span>.</span><span>.</span><span>.</span></div>`;
+                    } else {
+                        dialogueText.innerHTML = `<em>${lastMessage.text}</em>`;
+                    }
+                    emoteDisplay.style.display = 'none';
+                } else if (lastRickMessage) {
+                    let emoteSrc = null;
+                    const rawText = lastRickMessage.text.trim();
+                    const match = rawText.match(/^\[emotion:\s*([\w-]+)\]/i);
+                    let cleanText = rawText;
+                    let isMultiMessageFormat = rawText.includes('|||');
+
+                    if (match && match[1]) {
+                        const emotionKey = match[1].toLowerCase().trim();
+                        // For the single view, we keep the tag in the background.
+                        cleanText = rawText.replace(match[0], '').trim();
+                        if (emotes.hasOwnProperty(emotionKey)) emoteSrc = emotes[emotionKey];
+                    }
+
+                    if (!emoteSrc) {
+                        const textForScanning = cleanText.toLowerCase();
+                        const emotionKeywordMap = {
+                            'laughing': ['laugh', 'chuckle', 'lol', 'haha', 'snicker'], 'angry': ['angry', 'pissed', 'mad as hell', 'furious'], 'enraged': ['enraged', 'livid', 'seething', 'rage'], 'sad': ['sad', 'cry', 'sob', 'tear', 'depressed', 'miserable'], 'happy': ['happy', 'glad', 'joy', 'delighted', 'pleased', 'smile'], 'excited': ['excited', 'pumped', 'thrilled', 'eager', "can't wait"], 'flirtatious': ['flirt', 'wink', 'sexy', 'babe', 'hot', 'handsome', 'gorgeous'], 'annoyed': ['annoyed', 'ugh', 'irritated', 'grumble', 'groan', 'whatever'], 'drunk': ['drunk', 'wasted', 'slur', 'hiccup', 'booze', 'burp'], 'confused': ['confused', 'huh', 'what the', 'puzzled', 'uncertain'], 'scared': ['scared', 'afraid', 'terrified', 'scream', 'fear'], 'disgusted': ['disgust', 'gross', 'eww', 'vile', 'sickening'], 'confident': ['confident', 'of course', 'obviously', 'smirk', 'i know'], 'teasing': ['tease', 'teasing', 'just kidding', 'gotcha'], 'argumentative': ['argue', 'disagree', 'wrong', 'actually'], 'dumbfounded': ['dumbfounded', 'speechless', 'wow', 'no way'], 'embarrassed': ['embarrassed', 'blush', 'awkward', 'cringe'], 'satisfied': ['satisfied', 'perfect', 'exactly', 'content'], 'sentimental': ['sentimental', 'remember', 'miss you', 'good times']
+                        };
+                        for (const [emotion, keywords] of Object.entries(emotionKeywordMap)) {
+                            if (keywords.some(keyword => textForScanning.includes(keyword))) { if (emotes.hasOwnProperty(emotion)) { emoteSrc = emotes[emotion]; break; } }
+                        }
+                    }
+                    if (!emoteSrc) emoteSrc = emotes['neutral'] || null;
+
+                    if (!isVoteUpdate) {
+                         if (emoteSrc) {
+                            emoteDisplay.src = emoteSrc;
+                            emoteDisplay.style.display = 'block';
+                        } else emoteDisplay.style.display = 'none';
+                        
+                        // FIX: Always use the multi-message render logic for final display to ensure consistency, 
+                        // whether it was a streaming reply or a simple history load.
+                        const messages = cleanText.split('|||').map(m => m.trim()).filter(m => m.length > 0);
+                        const lastMessageTimestamp = lastRickMessage.timestamp;
+
+                        // This is the clean, non-streaming render for history/static view
+                        const fullEditableText = messages.map(msg => `<div class="rick-message-bubble visible"><span contenteditable="true" onkeydown="handleEditEnter(event, ${lastMessageTimestamp})" onblur="handleMessageEdit(event, ${lastMessageTimestamp})" data-timestamp="${lastMessageTimestamp}">${msg}</span></div>`).join('');
+                        dialogueText.innerHTML = fullEditableText;
+                    }
+
+                    voteButtons.forEach(btn => btn.style.display = 'block');
+                    const upvoteBtn = document.getElementById('upvoteBtn');
+                    const downvoteBtn = document.getElementById('downvoteBtn');
+                    upvoteBtn.classList.toggle('upvoted', !!lastRickMessage.upvoted);
+                    upvoteBtn.innerHTML = lastRickMessage.upvoted ? '<i class="fa-solid fa-thumbs-up"></i>' : '<i class="fa-regular fa-thumbs-up"></i>';
+                    downvoteBtn.classList.toggle('downvoted', !!lastRickMessage.downvoted);
+                    downvoteBtn.innerHTML = lastRickMessage.downvoted ? '<i class="fa-solid fa-thumbs-down"></i>' : '<i class="fa-regular fa-thumbs-down"></i>';
+                
+                } else if (!isVoteUpdate) {
+                    dialogueText.innerHTML = '<em class="special-font-header">Rick is tinkering in his garage.</em>';
+                    emoteDisplay.style.display = 'none';
+                }
+
+                if (!isVoteUpdate) {
+                    emoteDisplay.classList.remove('fade-out');
+                    dialogueBox.classList.remove('fade-out');
+                }
+            }, isVoteUpdate ? 0 : 500);
+        }
+
+        // REMOVED: The old streamText function as it is no longer used and causes inconsistencies.
+
+        function handleMessageEdit(event, timestamp) {
+            const newText = event.target.innerText.trim();
+            const message = currentChat.messageHistory.find(m => m.timestamp === timestamp);
+            if (!message || !newText) return updateViewFromHistory();
+            
+            const dialogueTextContainer = document.getElementById('dialogueText');
+
+            // Reconstruct the message, preserving the emotion tag and the multi-message structure
+            if (message.sender === 'rick') {
+                 const match = message.text.match(/^\[emotion:\s*([\w-]+)\]\s*/i);
+                 const emotionTag = match ? match[0] : '';
+                 
+                 // Find all currently rendered spans for the last message
+                 const spansInDialogueText = Array.from(dialogueTextContainer.querySelectorAll(`span[data-timestamp="${timestamp}"]`));
+
+                 if (spansInDialogueText.length > 1) { // It's in the multi-message bubble view
+                    // Extract all current messages (they are the content of the bubbles/spans)
+                    const editedMessages = spansInDialogueText.map(span => span.innerText.trim());
+                    // Re-combine them with the delimiter for history
+                    message.text = emotionTag + editedMessages.join(' ||| ');
+                 } else {
+                    // It was a single-message, apply new text normally
+                    message.text = emotionTag + newText;
+                 }
+            } else message.text = newText;
+            
+            saveChatSessions();
+            showToast("Message edited.");
+        }
+        function handleEditEnter(event, timestamp) { if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); } }
+        function setChatInputDisabled(state) {
+            document.getElementById('chatInput').disabled = state;
+            document.getElementById('sendButton').disabled = state;
+            document.getElementById('casinoChatInput').disabled = state;
+            document.getElementById('casinoSendButton').disabled = state;
+            document.querySelector('[onclick="deleteLastUserMessage()"]').disabled = state;
+            document.querySelector('[onclick="playLastRickResponse()"]').disabled = state;
+        }
+
+        function setupRecognition() {
+            const recog = new SpeechRecognition();
+            recog.continuous = true; recog.interimResults = true;
+            recog.onstart = () => {
+                console.log("🎤 Recognition started");
+                userSpeaking = true;
+                if (isPlaying) {
+                    window.speechSynthesis.cancel();
+                    document.getElementById('rickAudioPlayer').pause();
+                    console.log("Audio interrupted by user.");
+                }
+            };
+            recog.onresult = async (event) => {
+                clearTimeout(speechTimeout);
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) { if (event.results[i].isFinal) transcript += event.results[i][0].transcript; }
+                if (transcript) {
+                    userSpeaking = false;
+                    // recognition.stop() moved to handleAiVoiceResponse for stability.
+                    addMessageToHistory('user', transcript.trim()); saveChatSessions(); updateViewFromHistory();
+                    await handleAiVoiceResponse(transcript.trim());
+                } else speechTimeout = setTimeout(() => { userSpeaking = false; if (isCallActive) recognition.stop(); }, 3000);
+            };
+            recog.onerror = (event) => { console.error("❌ Recognition error:", event.error); userSpeaking = false; if (isCallActive) { try { recognition.start(); } catch (e) { console.error("Error restarting recognition on error:", e); } } };
+            recog.onend = () => { userSpeaking = false; if (isCallActive && !isPlaying && recognition) { try { recognition.start(); } catch (e) { console.error("Error restarting recognition on end:", e); } } };
+            return recog;
+        }
+        function toggleCall() {
+            const callBtn = document.getElementById('callBtn');
+            if (!isCallActive && !SpeechRecognition) { alert("This browser doesn't support the Speech API for voice calls. Please use Google Chrome or another compatible browser."); return; }
+            isCallActive = !isCallActive;
+            if (isCallActive) {
+                recognition = setupRecognition();
+                try {
+                    recognition.start(); callBtn.classList.add('active'); callBtn.innerHTML = '🔴';
+                    addMessageToHistory('system', 'Call started. I can hear you...');
+                } catch (e) { addMessageToHistory('system', 'Error: Could not start microphone. Check browser permissions.'); isCallActive = false; }
+            } else {
+                if (recognition) { recognition.stop(); recognition = null; }
+                window.speechSynthesis.cancel(); document.getElementById('rickAudioPlayer').pause();
+                isPlaying = false; callBtn.classList.remove('active'); callBtn.innerHTML = '📞';
+                addMessageToHistory('system', 'Call ended.');
+            }
+            saveChatSessions(); updateViewFromHistory();
+        }
+        async function handleAiVoiceResponse(userMessage) {
+            try {
+                if (recognition) recognition.stop(); // CRUCIAL FIX: Stop mic before AI processing/playback
+                const rickText = await getRickResponse(userMessage);
+                if (rickText) await playVoice(rickText, false);
+            } catch (error) {
+                console.error("Error in AI voice response flow:", error);
+                const errorMessage = `[emotion: annoyed] *burps* Portal console error: "${error.message}"`;
+                addMessageToHistory('rick', errorMessage); saveChatSessions(); updateViewFromHistory();
+                if (isCallActive && recognition) recognition.start();
+            }
+        }
+        function playLastRickResponse() {
+            if (isPlaying) return;
+            const lastRickMessage = [...currentChat.messageHistory].reverse().find(m => m.sender === 'rick');
+            if (lastRickMessage) playVoice(lastRickMessage.text, true);
+            else showToast("No response from Rick to play yet.", "error");
+        }
+		async function playVoice(text, isManualPlay = false) {
+			return new Promise(async (resolve) => {
+				// FIX: Apply sanitization and replace the multi-message delimiter with a period.
+				const cleanText = sanitizeText(text).replace(/^\[emotion:\s*([\w-]+)\]\s*/i, '').replace(/\*.*?\*/g, '').trim().replace(/\|\|\|/g, '. ');
+				const callBtn = document.getElementById('callBtn');
+				if (!cleanText) { if (isCallActive && recognition && !isManualPlay) recognition.start(); return resolve(); }
+				isPlaying = true;
+				if (isCallActive) callBtn.textContent = '🔊';
+				const onAudioEnd = () => {
+					isPlaying = false;
+					if (isCallActive) {
+						callBtn.innerHTML = '🔴';
+						if (!isManualPlay && recognition) { try { recognition.start(); } catch (e) { console.error("Error restarting recognition after speech:", e); } }
+					}
+					resolve();
+				};
+				const elevenLabsVoiceId = document.querySelector('#voiceSelect').value;
+				const fallbackToBrowserVoice = () => {
+					if (!window.speechSynthesis) { showToast("Browser does not support built-in voice.", "error"); onAudioEnd(); return; }
+					window.speechSynthesis.cancel();
+					const utterance = new SpeechSynthesisUtterance(cleanText);
+					utterance.onend = onAudioEnd;
+					utterance.onerror = (event) => { console.error("SpeechSynthesis Error:", event.error); onAudioEnd(); };
+					window.speechSynthesis.speak(utterance);
+				};
+				if (elevenLabsApiKey && elevenLabsVoiceId) {
+					try {
+						const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${elevenLabsVoiceId}`, {
+							method: 'POST', headers: { 'Content-Type': 'application/json', 'xi-api-key': elevenLabsApiKey, 'accept': 'audio/mpeg' },
+							body: JSON.stringify({ text: cleanText, model_id: "eleven_turbo_v2", voice_settings: { stability: 0.5, similarity_boost: 0.75 } })
+						});
+						if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+						const audioPlayer = document.getElementById('rickAudioPlayer');
+						audioPlayer.src = URL.createObjectURL(await response.blob());
+						audioPlayer.onended = onAudioEnd;
+						await audioPlayer.play();
+					} catch (error) {
+						console.error("ElevenLabs voice failed (API or playback):", error);
+						showToast(`Custom voice failed. Playback might be blocked by browser.`, "error");
+						fallbackToBrowserVoice();
+					}
+				} else fallbackToBrowserVoice();
+			});
+		}
+        
+        function showToast(message, type = "info", duration = 3000) {
+            const toast = document.getElementById('toastNotification');
+            toast.textContent = message;
+            toast.className = 'show';
+            setTimeout(() => { toast.className = toast.className.replace('show', ''); }, duration);
+        }
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => { attachedFile = { name: file.name, type: file.type, data: e.target.result }; document.getElementById('chatInput').placeholder = `Attached: ${file.name}`; };
+                reader.readAsDataURL(file);
+            }
+        }
+        function updateModelSelection() { 
+            const model = document.querySelector('#modelSelect').value;
+            selectedModel = model;
+            localStorage.setItem('selectedModel', selectedModel); 
+        }
+        async function regenerateResponse() {
+            const lastUserMessage = [...currentChat.messageHistory].reverse().find(m => m.sender === 'user');
+            if (lastUserMessage) {
+                await getRickResponse(lastUserMessage.text, true);
+            } else {
+                showToast("No message to regenerate from.", "error");
+            }
+        }
+        function copyToClipboard(element, sender) {
+            let textToCopy;
+            if (sender === 'rick') {
+                // If it's a multi-message, grab all the individual messages from the editable spans
+                const spans = document.querySelectorAll(`#dialogueText span[contenteditable="true"]`);
+                textToCopy = Array.from(spans).map(span => span.textContent).join(' ');
+            } else {
+                // For user message, just the inner text
+                textToCopy = element.innerText;
+            }
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showToast(`${sender === 'rick' ? 'Rick\'s' : 'Your'} message copied!`);
+            }, (err) => {
+                console.error('Could not copy text: ', err);
+                showToast('Failed to copy message.', 'error');
+            });
+        }
+        function upvoteLastRickMessage() {
+            const message = [...currentChat.messageHistory].reverse().find(m => m.sender === 'rick');
+            if (!message) return;
+            message.upvoted = !message.upvoted;
+            if (message.upvoted) {
+                message.downvoted = false;
+                if (!currentChat.upvotedResponses.includes(message.text)) currentChat.upvotedResponses.push(message.text);
+                currentChat.downvotedResponses = currentChat.downvotedResponses.filter(r => r !== message.text);
+            } else currentChat.upvotedResponses = currentChat.upvotedResponses.filter(r => r !== message.text);
+            saveChatSessions(); updateViewFromHistory(true);
+        }
+        function downvoteLastRickMessage() {
+            const message = [...currentChat.messageHistory].reverse().find(m => m.sender === 'rick');
+            if (!message) return;
+            message.downvoted = !message.downvoted;
+            if (message.downvoted) {
+                message.upvoted = false;
+                if (!currentChat.downvotedResponses.includes(message.text)) currentChat.downvotedResponses.push(message.text);
+                currentChat.upvotedResponses = currentChat.upvotedResponses.filter(r => r !== message.text);
+            } else currentChat.downvotedResponses = currentChat.downvotedResponses.filter(r => r !== message.text);
+            saveChatSessions(); updateViewFromHistory(true);
+        }
+        function adjustRelationshipBasedOnEmotion(emotion) {
+            const pointMap = {
+                'happy': 5, 'excited': 5, 'flirtatious': 5, 'satisfied': 5, 'sentimental': 6, 'laughing': 2, 'confident': 2, 'teasing': 1, 'neutral': 0, 'confused': 0, 'annoyed': -2, 'argumentative': -2, 'embarrassed': -1, 'drunk': -1, 'angry': -5, 'disgusted': -5, 'sad': -4, 'scared': -3, 'enraged': -6
+            };
+            addRelationshipPoints(pointMap[emotion] || 0);
+        }
+        function addRelationshipPoints(points) {
+            currentChat.relationshipPoints = Math.max(0, Math.min(100, currentChat.relationshipPoints + points));
+            updateRelationshipMeter();
+        }
+        function getRelationshipStatus(points) {
+            const statuses = [
+                { threshold: 91, name: "Soulmates" }, { threshold: 81, name: "Twin Flames" }, { threshold: 71, name: "Life Partners" }, { threshold: 61, name: "Unbreakable Bond" }, { threshold: 51, name: "Married Couple" }, { threshold: 41, name: "Moving In" }, { threshold: 31, name: "Partners" }, { threshold: 21, name: "Lovers" }, { threshold: 11, name: "Dating" }, { threshold: 0, name: "Crush" }
+            ];
+            for (const status of statuses) { if (points >= status.threshold) return status.name; }
+            return "Crush";
+        }
+        function updateRelationshipMeter() {
+            const points = currentChat.relationshipPoints;
+            const statusName = getRelationshipStatus(points);
+            document.getElementById('relationshipBar').style.width = `${points}%`;
+            document.getElementById('relationshipName').textContent = statusName;
+            document.getElementById('relationshipMeter').title = `Relationship: ${points} / 100`;
+        }
+        function adjustDynamicMeters(userMessage, rickResponse) {
+            const userLower = userMessage.toLowerCase(); const rickLower = rickResponse.toLowerCase();
+            let turnedOnAdj = 0;
+            if (rickLower.includes('[emotion: flirtatious]')) turnedOnAdj += 15;
+            if (['babe', 'sexy', 'hot', 'gorgeous', 'love', 'kiss'].some(w => userLower.includes(w))) turnedOnAdj += 10;
+            if (rickLower.includes('burp') || rickLower.includes('[emotion: disgusted]')) turnedOnAdj -= 10;
+            if (rickLower.includes('[emotion: angry]')) turnedOnAdj -= 15;
+            currentChat.turnedOnLevel = Math.max(0, Math.min(100, currentChat.turnedOnLevel + turnedOnAdj));
+            let intoxicatedAdj = 0;
+            if (rickLower.includes('[emotion: drunk]')) intoxicatedAdj += 20;
+            if (['drink', 'beer', 'booze', 'drunk', 'wasted'].some(w => userLower.includes(w) || rickLower.includes(w))) intoxicatedAdj += 15;
+            if (Math.random() > 0.7) intoxicatedAdj -= 5;
+            currentChat.intoxicatedLevel = Math.max(0, Math.min(100, currentChat.intoxicatedLevel + intoxicatedAdj));
+            updateTurnedOnMeter(); updateIntoxicatedMeter();
+        }
+        function updateTurnedOnMeter() {
+            const level = currentChat.turnedOnLevel;
+            document.getElementById('turnedOnBar').style.width = `${level}%`; document.getElementById('turnedOnValue').textContent = level; document.getElementById('turnedOnMeter').title = `Turned On: ${level}%`;
+        }
+        function updateIntoxicatedMeter() {
+            const level = currentChat.intoxicatedLevel;
+            document.getElementById('intoxicatedBar').style.width = `${level}%`; document.getElementById('intoxicatedValue').textContent = level; document.getElementById('intoxicatedMeter').title = `Intoxicated: ${level}%`;
+        }
+        
+        function clearHistoryOnly() {
+            if (confirm("Are you sure you want to clear the messages on screen? Rick's memory, directives, and status will be preserved.")) {
+                currentChat.messageHistory = []; saveChatSessions(); updateViewFromHistory(); showToast("Visible messages cleared.");
+            }
+        }
+        
+        function deleteLastUserMessage() {
+            if (isStreamingText) return;
+            const lastUserMessageIndex = currentChat.messageHistory.findLastIndex(m => m.sender === 'user');
+            if (lastUserMessageIndex === -1) return showToast("No user message found to delete.", "error");
+            if (confirm("Delete your last message? This will also remove Rick's subsequent response(s).")) {
+                // Delete the last user message and everything after it (Rick's response and system messages)
+                currentChat.messageHistory.splice(lastUserMessageIndex); 
+                saveChatSessions(); updateViewFromHistory(); showToast("Last message deleted.");
+            }
+        }
+        function resetAllData() {
+            if (confirm("ABSOLUTE FINAL WARNING: This deletes ALL saved chats, settings, emotes, everything. This is permanent. Proceed?")) {
+                const keysToPreserve = ['openRouterApiKey', 'selectedModel', 'elevenLabsApiKey'];
+                const preservedData = keysToPreserve.reduce((acc, key) => ({...acc, [key]: localStorage.getItem(key)}), {});
+                localStorage.clear();
+                Object.entries(preservedData).forEach(([key, value]) => { if (value) localStorage.setItem(key, value); });
+                alert('All data has been wiped. The application will now reload.'); location.reload();
+            }
+        }
+        function connectAPI() {
+            apiKey = document.querySelector('#apiKey').value;
+            localStorage.setItem('openRouterApiKey', apiKey);
+            document.querySelectorAll('#apiStatus').forEach(el => {
+                if (apiKey) {
+                    el.textContent = 'Connected to OpenRouter';
+                    el.className = 'status-indicator status-connected';
+                } else {
+                    el.textContent = 'Not Connected to OpenRouter';
+                    el.className = 'status-indicator status-disconnected';
+                }
+            });
+        }
+        async function connectElevenLabs() {
+            elevenLabsApiKey = document.querySelector('#elevenLabsApiKey').value;
+            localStorage.setItem('elevenLabsApiKey', elevenLabsApiKey);
+            const statusDivs = document.querySelectorAll('#elevenLabsStatus');
+            const voiceSelects = document.querySelectorAll('#voiceSelect');
+            
+            if (!elevenLabsApiKey) {
+                statusDivs.forEach(el => { el.textContent = 'Not Connected to ElevenLabs'; el.className = 'status-indicator status-disconnected'; });
+                voiceSelects.forEach(el => el.innerHTML = '<option value="">-- Select a Voice --</option>');
+                return;
+            }
+            statusDivs.forEach(el => el.textContent = 'Connecting...');
+            try {
+                const response = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': elevenLabsApiKey } });
+                if (!response.ok) throw new Error('Failed to fetch voices. Check API key.');
+                const data = await response.json();
+                
+                voiceSelects.forEach(select => {
+                    select.innerHTML = '<option value="">-- Select a Voice --</option>';
+                    data.voices.forEach(voice => select.innerHTML += `<option value="${voice.voice_id}">${voice.name} (${voice.labels.description || voice.category})</option>`);
+                    if (selectedVoiceId) {
+                        select.value = selectedVoiceId;
+                    }
+                });
+
+                statusDivs.forEach(el => { el.textContent = 'Connected'; el.className = 'status-indicator status-connected'; });
+            } catch (error) {
+                console.error("ElevenLabs Error:", error);
+                statusDivs.forEach(el => { el.textContent = 'Connection Failed'; el.className = 'status-indicator status-disconnected'; });
+                showToast(error.message, "error");
+            }
+        }
+        function saveVoiceSelection() {
+            const voiceId = document.querySelector('#voiceSelect').value;
+            if (voiceId) {
+                selectedVoiceId = voiceId;
+                localStorage.setItem('elevenLabsSelectedVoice', voiceId);
+            } else {
+                localStorage.removeItem('elevenLabsSelectedVoice');
+            }
+        }
+        function addMemory() {
+            document.querySelectorAll('#memoryInput').forEach(input => {
+                const memory = input.value.trim();
+                if (memory) { 
+                    currentChat.memories.push({ text: memory, pinned: false }); 
+                    input.value = ''; 
+                    updateMemoryDisplay();
+                    refreshCollapsible(input);
+                    showToast("Memory added.");
+                }
+            });
+            saveChatSessions(); 
+        }
+        function deleteMemory(index) { currentChat.memories.splice(index, 1); saveChatSessions(); updateMemoryDisplay(); }
+        function togglePinMemory(index) {
+            if (currentChat.memories[index]) {
+                currentChat.memories[index].pinned = !currentChat.memories[index].pinned;
+                saveChatSessions();
+                updateMemoryDisplay();
+            }
+        }
+        function updateMemoryDisplay() {
+            document.querySelectorAll('#memoryList').forEach(memoryList => {
+                const searchTerm = memoryList.parentElement.querySelector('#memorySearch').value.toLowerCase();
+                memoryList.innerHTML = '';
+                
+                let memoriesWithOriginalIndex = currentChat.memories.map((mem, index) => ({...mem, originalIndex: index}));
+                const filteredMemories = memoriesWithOriginalIndex.filter(memory => memory.text.toLowerCase().includes(searchTerm));
+                filteredMemories.sort((a, b) => (b.pinned - a.pinned));
+
+                filteredMemories.forEach(memory => {
+                    const item = document.createElement('div');
+                    item.className = 'memory-item' + (memory.pinned ? ' pinned' : '');
+                    const pinClass = memory.pinned ? 'fas fa-thumbtack' : 'fa-solid fa-thumbtack';
+                    const pinTitle = memory.pinned ? 'Unpin Memory' : 'Pin Memory';
+                    item.innerHTML = `<span style="flex-grow: 1;">${memory.text}</span>
+                                    <div class="item-actions">
+                                        <button class="pin-btn ${memory.pinned ? 'pinned' : ''}" title="${pinTitle}" onclick="togglePinMemory(${memory.originalIndex})"><i class="${pinClass}"></i></button>
+                                        <button class="delete-btn action-btn" onclick="deleteMemory(${memory.originalIndex})">X</button>
+                                    </div>`;
+                    memoryList.appendChild(item);
+                });
+                refreshCollapsible(memoryList);
+            });
+        }
+        function saveResponseDirective() {
+            document.querySelectorAll('#responseDirectiveInput').forEach(input => {
+                currentChat.responseDirective = input.value.trim();
+            });
+            saveChatSessions(); 
+            showToast("Response directive saved for this chat.");
+        }
+        function updateResponseDirectiveDisplay() {
+            document.querySelectorAll('#responseDirectiveInput').forEach(el => {
+                el.value = currentChat.responseDirective || '';
+                refreshCollapsible(el);
+            });
+        }
+        function addScenario() {
+            const input = document.querySelector('#scenarioInput');
+            const text = input.value.trim();
+            const editingIndex = parseInt(document.querySelector('#editingScenarioIndex').value);
+            if (!text) return;
+            if (editingIndex > -1) { savedScenarios[editingIndex].text = text; showToast("Scenario updated."); } 
+            else { savedScenarios.push({ id: Date.now(), text: text }); showToast("Scenario saved."); }
+            localStorage.setItem('savedScenarios', JSON.stringify(savedScenarios));
+            input.value = ''; 
+            document.querySelectorAll('#editingScenarioIndex').forEach(el => el.value = '-1'); 
+            document.querySelectorAll('#addScenarioBtn').forEach(el => el.textContent = 'Save as New Scenario');
+            updateScenarioDisplay();
+            refreshCollapsible(input);
+        }
+        function updateScenarioDisplay() {
+            document.querySelectorAll('#savedScenariosList').forEach(list => {
+                const activeContainer = list.parentElement.querySelector('#activeScenarioContainer');
+                const scenarioInput = list.parentElement.querySelector('#scenarioInput');
+                const scenarioSearch = list.parentElement.querySelector('#scenarioSearch');
+                
+                const searchTerm = scenarioSearch ? scenarioSearch.value.toLowerCase() : '';
+                list.innerHTML = ''; 
+                
+                const activeIdx = currentChat.activeScenarioIndex;
+                if (activeIdx > -1 && savedScenarios[activeIdx]) { 
+                    activeContainer.querySelector('#activeScenarioText').textContent = savedScenarios[activeIdx].text; 
+                    activeContainer.style.display = 'flex'; 
+                } else {
+                    activeContainer.style.display = 'none';
+                }
+                
+                savedScenarios.forEach((scenario, index) => {
+                    if (!scenario.text.toLowerCase().includes(searchTerm)) return;
+
+                    const item = document.createElement('div');
+                    item.className = 'memory-item';
+                    const isActive = activeIdx === index;
+                    item.innerHTML = `<span style="flex-grow: 1; word-break: break-word;">${scenario.text}</span><div class="item-actions">${isActive ? '<span><small>(ACTIVE)</small></span>' : `<button class="action-btn" onclick="activateScenario(${index})">Activate</button>`}<button class="action-btn" title="Edit" onclick="editScenario(${index})">✏️</button><button class="delete-btn action-btn" title="Delete" onclick="deleteScenario(${index})">🗑️</button></div>`;
+                    list.appendChild(item);
+                });
+                refreshCollapsible(list);
+            });
+        }
+
+        function travelTo(locationName, scenarioText) {
+            let scenarioIndex = savedScenarios.findIndex(s => s.text === scenarioText);
+            if (scenarioIndex === -1) {
+                savedScenarios.push({ id: Date.now(), text: scenarioText });
+                localStorage.setItem('savedScenarios', JSON.stringify(savedScenarios));
+                scenarioIndex = savedScenarios.length - 1;
+            }
+            activateScenario(scenarioIndex);
+            addMessageToHistory('system', `You step through the portal and arrive at ${locationName}.`);
+            saveChatSessions();
+            updateViewFromHistory();
+            showToast(`Traveled to ${locationName}!`);
+        }
+        function activateScenario(index) { if (index < savedScenarios.length) { currentChat.activeScenarioIndex = index; saveChatSessions(); updateScenarioDisplay(); showToast("Scenario activated!"); } }
+        function deactivateScenario() { currentChat.activeScenarioIndex = -1; saveChatSessions(); updateScenarioDisplay(); showToast("Scenario deactivated."); }
+        function editScenario(index) { 
+            if (index < savedScenarios.length) { 
+                document.querySelectorAll('#scenarioInput').forEach(el => {
+                    el.value = savedScenarios[index].text;
+                    el.focus();
+                });
+                document.querySelectorAll('#editingScenarioIndex').forEach(el => el.value = index); 
+                document.querySelectorAll('#addScenarioBtn').forEach(el => el.textContent = 'Update Scenario'); 
+                // Force open the collapsible
+                const content = document.getElementById('scenarioLabContent');
+                if (content) {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    localStorage.setItem('scenarioLabTitleCollapsed', 'false');
+                }
+            } 
+        }
+        function deleteScenario(index) {
+            if (!confirm("Delete this scenario permanently? This affects all chats.")) return;
+            if (index < savedScenarios.length) {
+                savedScenarios.splice(index, 1);
+                chatSessions.forEach(chat => { if (chat.activeScenarioIndex === index) chat.activeScenarioIndex = -1; else if (chat.activeScenarioIndex > index) chat.activeScenarioIndex--; });
+                localStorage.setItem('savedScenarios', JSON.stringify(savedScenarios)); saveChatSessions(); updateScenarioDisplay();
+            }
+        }
+        function addEvent() {
+            const date = document.querySelector('#eventDate').value;
+            const time = document.querySelector('#eventTime').value;
+            const description = document.querySelector('#eventDescription').value.trim();
+
+            if (!date || !time || !description) return showToast("Please fill out all event fields.", "error");
+            const eventTime = new Date(`${date}T${time}`).getTime();
+            if (eventTime <= Date.now()) return showToast("Cannot schedule an event in the past.", "error");
+            currentChat.scheduledEvents.push({ id: Date.now(), time: eventTime, description });
+            saveChatSessions(); 
+            displayScheduledEvents(); 
+            document.querySelectorAll('#eventDescription').forEach(el => el.value = '');
+            refreshCollapsible(document.querySelector('#eventDescription'));
+            showToast("Event scheduled.");
+        }
+        function displayScheduledEvents() {
+            document.querySelectorAll('#eventList').forEach(eventList => {
+                eventList.innerHTML = '';
+                currentChat.scheduledEvents.sort((a, b) => a.time - b.time).forEach(event => {
+                    const item = document.createElement('div'); item.className = 'event-item';
+                    const formattedDate = new Date(event.time).toLocaleString([], {dateStyle: 'short', timeStyle: 'short'});
+                    item.innerHTML = `<span>${event.description}<br><small>${formattedDate}</small></span><button class="delete-btn" onclick="deleteEvent(${event.id})">X</button>`; 
+                    eventList.appendChild(item);
+                });
+                refreshCollapsible(eventList);
+            });
+        }
+        function deleteEvent(eventId) { currentChat.scheduledEvents = currentChat.scheduledEvents.filter(event => event.id !== eventId); saveChatSessions(); displayScheduledEvents(); }
+        function checkScheduledEvents() {
+            const now = Date.now();
+            const eventsToTrigger = currentChat.scheduledEvents.filter(event => now >= event.time);
+            if (eventsToTrigger.length > 0) {
+                eventsToTrigger.forEach(event => { addMessageToHistory('system', `SYSTEM: Scheduled event triggered: ${event.description}`); deleteEvent(event.id); });
+                saveChatSessions(); updateViewFromHistory();
+            }
+        }
+        function handleEmoteUpload() {
+            const fileInput = document.querySelector('#emoteUpload'), emotionSelect = document.querySelector('#emotionSelect').value;
+            if (!emotionSelect) return showToast('Please select an emotion first.', "error");
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => { emotes[emotionSelect] = e.target.result; try { localStorage.setItem('rickEmotes', JSON.stringify(emotes)); updateEmoteList(); } catch (error) { showToast('Failed to save emote. Storage might be full.', "error"); } };
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+        function deleteEmote(key) { if (confirm(`Delete emote for "${key}"?`)) { delete emotes[key]; localStorage.setItem('rickEmotes', JSON.stringify(emotes)); updateEmoteList(); } }
+        function updateEmoteList() {
+            document.querySelectorAll('#emoteList').forEach(list => {
+                list.innerHTML = '';
+                Object.keys(emotes).sort().forEach(emotion => {
+                    const item = document.createElement('div'); item.className = 'memory-item';
+                    item.innerHTML = `<img src="${emotes[emotion]}" class="emote-preview" alt="${emotion}"><span style="flex-grow: 1; margin-left: 10px;">${emotion}</span><button class="delete-btn" onclick="deleteEmote('${emotion}')">X</button>`; list.appendChild(item);
+                });
+                refreshCollapsible(list);
+            });
+        }
+        
+        // --- UTILITY FOR COLLAPSIBLES (IMPROVED) ---
+        function findCollapsibleContent(element) {
+            let current = element;
+            while (current) {
+                if (current.classList.contains('collapsible-content')) return current;
+                current = current.parentElement;
+            }
+            return null;
+        }
+
+        function refreshCollapsible(element) {
+            const contentElement = findCollapsibleContent(element);
+            if (contentElement) {
+                // To accurately calculate scrollHeight, we temporarily set maxHeight to none
+                const wasOpen = contentElement.style.maxHeight !== '0px';
+                if (wasOpen) contentElement.style.maxHeight = 'none';
+
+                const newHeight = contentElement.scrollHeight;
+
+                if (wasOpen) {
+                    // Set the max height to the calculated height to force a smooth transition
+                    contentElement.style.maxHeight = newHeight + "px";
+                }
+            }
+        }
+
+        function setupCollapsibles() {
+            document.querySelectorAll('.collapsible').forEach(title => {
+                const content = title.nextElementSibling;
+                if(!content || !content.classList.contains('collapsible-content')) return;
+                const storageKey = title.id + 'Collapsed';
+                const isCollapsed = localStorage.getItem(storageKey) === 'true' || (localStorage.getItem(storageKey) === null && window.innerWidth <= 768);
+
+                if (isCollapsed) {
+                    content.style.maxHeight = '0px';
+                } else {
+                    // Slight delay to ensure DOM is fully rendered before calculating scrollHeight
+                    setTimeout(() => { content.style.maxHeight = content.scrollHeight + "px"; }, 50);
+                }
+
+                title.addEventListener('click', () => {
+                    const isCurrentlyCollapsed = content.style.maxHeight === '0px';
+                    if (isCurrentlyCollapsed) { 
+                        content.style.maxHeight = content.scrollHeight + "px"; 
+                        localStorage.setItem(storageKey, 'false'); 
+                        if(title.id === 'blackjackTitle') BlackjackGame.enterCasino(); 
+                    } else { 
+                        content.style.maxHeight = '0px'; 
+                        localStorage.setItem(storageKey, 'true'); 
+                    }
+                });
+            });
+        }
+        // --- END UTILITY FOR COLLAPSIBLES ---
+
+        function setupSidebar() {
+            const hamburger = document.getElementById('hamburgerMenu'), sidebar = document.getElementById('offCanvasSidebar'), overlay = document.getElementById('sidebarOverlay');
+            const toggleSidebar = () => { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); };
+            hamburger.addEventListener('click', toggleSidebar); overlay.addEventListener('click', toggleSidebar);
+        }
+        function setBanner(){ const url = document.querySelector('#bannerUrl').value.trim(); localStorage.setItem('headerBanner', url); document.getElementById('headerBanner').style.backgroundImage = url ? `url('${url}')` : ''; }
+        function deleteBanner(){ localStorage.removeItem('headerBanner'); document.getElementById('headerBanner').style.backgroundImage = ''; document.querySelectorAll('#bannerUrl').forEach(el => el.value = ''); }
+        function fileToDataUrl(inputId, callback) { const file = document.querySelector(`#${inputId}`).files[0]; if (file) { const reader = new FileReader(); reader.onload = e => callback(e.target.result); reader.readAsDataURL(file); } }
+        function uploadBackground(){ fileToDataUrl('backgroundUpload', dataUrl => { try { localStorage.setItem('customBackground', dataUrl); document.body.style.backgroundImage = `url('${dataUrl}')`; } catch (error) { showToast("Failed to save background. Storage full.", "error"); } }); }
+        function deleteBackground(){ localStorage.removeItem('customBackground'); document.body.style.backgroundImage = ''; }
+        function uploadChatBackground() { fileToDataUrl('chatBackgroundUpload', dataUrl => { try { localStorage.setItem('chatBackground', dataUrl); document.getElementById('centerPanel').style.backgroundImage = `url('${dataUrl}')`; } catch(error) { showToast("Failed to save chat background.", "error"); } }); }
+        function deleteChatBackground() { localStorage.removeItem('chatBackground'); document.getElementById('centerPanel').style.backgroundImage = ''; }
+        function uploadCasinoPFP() { fileToDataUrl('casinoPfpUpload', dataUrl => { try { localStorage.setItem('casinoRickPFP', dataUrl); document.getElementById('rick-pfp').src = dataUrl; } catch (error) { showToast('Failed to save Dealer PFP.'); } }); }
+        function deleteCasinoPFP() { localStorage.removeItem('casinoRickPFP'); document.getElementById('rick-pfp').src = 'https://i.imgur.com/r62q6fB.png'; showToast('Dealer PFP reset to default.'); }
+        function toggleFilter(isEnabled) { isFilterEnabled = isEnabled; localStorage.setItem('isFilterEnabled', isEnabled); }
+        function addBannedPhrase() {
+            document.querySelectorAll('#bannedPhraseInput').forEach(input => {
+                const phrase = input.value.trim().toLowerCase();
+                if (phrase && !bannedPhrases.includes(phrase)) { 
+                    bannedPhrases.push(phrase); 
+                    localStorage.setItem('bannedPhrases', JSON.stringify(bannedPhrases)); 
+                    input.value = ''; 
+                    updateBannedPhrasesDisplay();
+                }
+                refreshCollapsible(input);
+            });
+        }
+        function deleteBannedPhrase(index) { bannedPhrases.splice(index, 1); localStorage.setItem('bannedPhrases', JSON.stringify(bannedPhrases)); updateBannedPhrasesDisplay(); }
+        function updateBannedPhrasesDisplay() {
+            document.querySelectorAll('#bannedPhrasesList').forEach(list => {
+                list.innerHTML = '';
+                bannedPhrases.forEach((phrase, index) => list.innerHTML += `<div class="banned-phrase-item"><span>${phrase}</span><button class="delete-btn" onclick="deleteBannedPhrase(${index})">X</button></div>`);
+                refreshCollapsible(list);
+            });
+        }
+        function updateSliderValue(type) { document.querySelectorAll(`#${type}Value`).forEach(el => el.textContent = document.querySelector(`#${type}`).value); }
+        function adjustSlider(sliderId, amount) {
+            document.querySelectorAll(`#${sliderId}`).forEach(slider => {
+                const step = parseFloat(slider.step) || 1; 
+                const newValue = parseFloat(slider.value) + (amount * step);
+                const min = parseFloat(slider.min); 
+                const max = parseFloat(slider.max);
+                slider.value = Math.min(max, Math.max(min, newValue)).toFixed(step < 1 ? 2 : 0);
+                slider.dispatchEvent(new Event('input'));
+            });
+        }
+        function saveAdvancedSettings() {
+            temperature = parseFloat(document.querySelector('#temperature').value); 
+            topP = parseFloat(document.querySelector('#topP').value); 
+            topK = parseInt(document.querySelector('#topK').value);
+            localStorage.setItem('ai_temperature', temperature); 
+            localStorage.setItem('ai_top_p', topP); 
+            localStorage.setItem('ai_top_k', topK);
+            showToast('Advanced AI settings saved!');
+        }
+        function loadAdvancedSettings() {
+            document.querySelectorAll('#temperature').forEach(el => el.value = temperature);
+            document.querySelectorAll('#topP').forEach(el => el.value = topP);
+            document.querySelectorAll('#topK').forEach(el => el.value = topK);
+            updateSliderValue('temperature'); 
+            updateSliderValue('topP'); 
+            updateSliderValue('topK');
+        }
+        function applyCustomColors() {
+            const root = document.documentElement;
+            const colors = {
+                '--primary-bg': '#primaryBgColor',
+                '--secondary-bg': '#secondaryBgColor',
+                '--accent-color': '#accentColor',
+                '--glow-color': '#glowColor',
+                '--text-color': '#textColor',
+                '--header-gradient-start': '#headerGradientStartColor',
+                '--header-gradient-end': '#headerGradientEndColor',
+                '--button-text-color': '#buttonTextColor',
+                '--caution-text-color': '#cautionTextColor',
+            };
+            Object.entries(colors).forEach(([prop, id]) => {
+                const input = document.querySelector(id);
+                if (input) root.style.setProperty(prop, input.value)
+            });
+        }
+        function saveCustomColors() {
+            customColors = {};
+            document.querySelectorAll('.color-grid input[type="color"]').forEach(input => {
+                if(!customColors[input.id]) customColors[input.id] = input.value;
+            });
+            localStorage.setItem('customColors', JSON.stringify(customColors));
+            showToast('Color theme saved!');
+        }
+        function loadAndApplyCustomColors() { if (customColors) { Object.entries(customColors).forEach(([id, value]) => { document.querySelectorAll(`#${id}`).forEach(el => { if (el) el.value = value; }); }); applyCustomColors(); } }
+        function resetCustomColors() { localStorage.removeItem('customColors'); customColors = null; location.reload(); }
+        function handleBannedPhraseKeyPress(e) { if (e.key === 'Enter') addBannedPhrase(); }
+        function handleMemoryKeyPress(e) { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); addMemory(); } }
+        function handleEventKeyPress(e) { if (e.key==='Enter') addEvent(); }
+        function handleKeyPress(e, source) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendClick(source);
+            }
+        }
+        function exportSettings() {
+            const settings = {
+                openRouterApiKey: apiKey, selectedModel, rickEmotes: emotes, headerBanner, customBackground, elevenLabsApiKey, chatBackground, bannedPhrases, isFilterEnabled, ai_temperature: temperature, ai_top_p: topP, ai_top_k: topK, customColors, savedScenarios, casinoRickPFP: localStorage.getItem('casinoRickPFP'), rickChatSessions: { sessions: chatSessions, currentChatId: currentChat.id }
+            };
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' }));
+            a.download = `rick-c137-settings-${new Date().toISOString().split('T')[0]}.json`;
+            a.click(); URL.revokeObjectURL(a.href);
+        }
+        function importSettings(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const s = JSON.parse(e.target.result);
+                    if (confirm("This will overwrite ALL current settings, chats, emotes, and images. Are you sure?")) {
+                        Object.keys(s).forEach(key => {
+                            let value = s[key];
+                            if (typeof value === 'object' && value !== null) value = JSON.stringify(value);
+                            if (value) localStorage.setItem(key, value);
+                        });
+                        alert('Settings imported successfully! The page will now reload to apply them.'); location.reload();
+                    }
+                } catch (error) { showToast('Failed to parse settings file.', "error"); }
+            };
+            reader.readAsText(file); event.target.value = '';
+        }
+        function migrateOldData() {
+            const oldHistory = localStorage.getItem('rickMessageHistory');
+            if (oldHistory && !localStorage.getItem('rickChatSessions')) {
+                console.log("Migrating old chat data to new session format...");
+                const newChat = createNewChatObject();
+                newChat.name = "Imported Chat";
+                newChat.messageHistory = JSON.parse(oldHistory);
+                newChat.upvotedResponses = JSON.parse(localStorage.getItem('rickUpvotedResponses') || '[]');
+                newChat.downvotedResponses = JSON.parse(localStorage.getItem('rickDownvotedResponses') || '[]');
+                newChat.memories = (JSON.parse(localStorage.getItem('rickMemories')) || []).map(text => ({ text, pinned: false }));
+                newChat.scheduledEvents = JSON.parse(localStorage.getItem('scheduledEvents') || '[]');
+                newChat.activeScenarioIndex = parseInt(localStorage.getItem('activeScenarioIndex') || '-1', 10);
+                newChat.relationshipPoints = parseInt(localStorage.getItem('relationshipPoints') || '0', 10);
+                newChat.turnedOnLevel = parseInt(localStorage.getItem('turnedOnLevel') || '0', 10);
+                newChat.intoxicatedLevel = parseInt(localStorage.getItem('intoxicatedLevel') || '0', 10);
+                newChat.responseDirective = '';
+                localStorage.setItem('rickChatSessions', JSON.stringify({ sessions: [newChat], currentChatId: newChat.id }));
+                const oldKeys = ['rickMessageHistory', 'rickUpvotedResponses', 'rickDownvotedResponses', 'rickMemories', 'scheduledEvents', 'activeScenarioIndex', 'relationshipPoints', 'turnedOnLevel', 'intoxicatedLevel'];
+                oldKeys.forEach(key => localStorage.removeItem(key));
+                alert("Your previous chat has been imported into the new session system.");
+            }
+        }
+    </script>
+    
+    <script>
+    const BlackjackGame = (() => {
+        const suits = ['♥', '♦', '♠', '♣']; const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        let deck = [], playerHands = [], dealerHand = [], chips = 1000, mainBet = 0, insuranceBet = 0, activeHandIndex = 0, casinoEntered = false, isMuted = false, history = [];
+        const CHIP_RESET_COOLDOWN = 24 * 60 * 60 * 1000;
+        let gameContainer, dealerCardsEl, playerHandsContainer, dealerScoreEl;
+        let chipCountEl, betAmountDisplayEl, gameMessagesEl, bettingControlsEl, actionControlsEl;
+        let betInput, dealButton, hitButton, standButton, doubleButton, splitButton, soundToggle, historyToggle, historyPanel;
+        let insuranceModal, insureYesButton, insureNoButton, gameOverModal, playAgainButton, leaveCasinoButton, gameOverMessageEl;
+        
+        function playSound(id) { if (!isMuted) document.getElementById(id).play().catch(e => console.log("Sound play failed")); }
+        
+        function cacheDOMElements() {
+            gameContainer = document.getElementById('blackjack-game-container'); dealerCardsEl = document.getElementById('dealer-cards'); playerHandsContainer = document.getElementById('player-hands-container');
+            dealerScoreEl = document.getElementById('dealer-score'); chipCountEl = document.getElementById('chip-count'); betAmountDisplayEl = document.getElementById('bet-amount-display');
+            gameMessagesEl = document.getElementById('game-messages'); bettingControlsEl = document.getElementById('betting-controls'); actionControlsEl = document.getElementById('action-controls');
+            betInput = document.getElementById('bet-input'); dealButton = document.getElementById('deal-button'); hitButton = document.getElementById('hit-button'); standButton = document.getElementById('stand-button');
+            doubleButton = document.getElementById('double-button'); splitButton = document.getElementById('split-button'); insuranceModal = document.getElementById('insurance-modal');
+            insureYesButton = document.getElementById('insure-yes'); insureNoButton = document.getElementById('insure-no'); gameOverModal = document.getElementById('game-over-modal');
+            playAgainButton = document.getElementById('play-again-button'); leaveCasinoButton = document.getElementById('leave-casino-button'); gameOverMessageEl = document.getElementById('game-over-message');
+            soundToggle = document.getElementById('bj-sound-toggle'); historyToggle = document.getElementById('bj-history-toggle'); historyPanel = document.getElementById('bj-history-panel');
+            
+            // Load chips from local storage or set initial value
+            chips = parseInt(localStorage.getItem('bj_chips')) || 1000;
+        }
+        function saveChips() { localStorage.setItem('bj_chips', chips); }
+        function enterCasino() { if (!casinoEntered) { gameContainer.style.display = 'flex'; casinoEntered = true; showMessage("Welcome... Take a seat.", 'push'); setTimeout(() => { gameMessagesEl.style.display = 'none'; gameMessagesEl.className = ''; }, 2000); refreshCollapsible(document.getElementById('blackjackContent')); } }
+        function init() {
+            cacheDOMElements();
+            betInput.addEventListener('input', () => { let betValue = parseInt(betInput.value, 10); if (isNaN(betValue) || betValue < 10) betInput.value = 10; if (betValue > chips) betInput.value = chips; });
+            dealButton.addEventListener('click', startGame); hitButton.addEventListener('click', hit); standButton.addEventListener('click', stand); doubleButton.addEventListener('click', doubleDown); splitButton.addEventListener('click', split);
+            insureYesButton.addEventListener('click', () => resolveInsurance(true)); insureNoButton.addEventListener('click', () => resolveInsurance(false));
+            playAgainButton.addEventListener('click', attemptChipReset);
+            leaveCasinoButton.addEventListener('click', () => { gameOverModal.style.display = 'none'; gameContainer.style.display = 'none'; casinoEntered = false; forceReset(); refreshCollapsible(document.getElementById('blackjackContent')); });
+            soundToggle.addEventListener('click', toggleMute); historyToggle.addEventListener('click', toggleHistory);
+            initializeDeck(); updateChipDisplay(); betInput.value = 10;
+        }
+        function createDeck() { deck = []; for (let suit of suits) for (let value of values) deck.push({ suit, value }); }
+        function shuffleDeck() { for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } }
+        function initializeDeck() { createDeck(); shuffleDeck(); }
+        function startGame() {
+            let betValue = parseInt(betInput.value, 10);
+            if (isNaN(betValue) || betValue < 10) { showMessage("Bet must be at least 10 chips.", 'lose'); return; }
+            if (betValue > chips) { showMessage("Not enough chips!", 'lose'); return; }
+            if (deck.length < 15) { showMessage("Shuffling Deck...", 'push'); initializeDeck(); setTimeout(() => { gameMessagesEl.style.display = 'none'; dealCards(betValue); }, 1500); }
+            else dealCards(betValue);
+        }
+        function dealCards(betAmount) {
+            mainBet = betAmount; chips -= mainBet;
+            playerHands = [{ cards: [deck.pop(), deck.pop()], bet: mainBet, result: '', score: 0, status: 'playing' }];
+            dealerHand = [deck.pop(), deck.pop()]; activeHandIndex = 0;
+            saveChips(); updateChipDisplay(); resetUI(); renderHands(); playSound('bj-deal-sound');
+            updateBlackjackContext({ status: 'in-progress', playerHands: playerHands.map(h => ({ cards: h.cards, score: calculateScore(h.cards) })), dealerHand: [dealerHand[0]] });
+            bettingControlsEl.style.display = 'none'; actionControlsEl.style.display = 'flex'; updateActionButtons();
+            if (getCardValue(dealerHand[0]) === 11) { if (chips >= mainBet / 2) insuranceModal.style.display = 'flex'; else checkForBlackjack(); }
+            else checkForBlackjack();
+        }
+        function checkForBlackjack() { 
+            const playerScore = calculateScore(playerHands[0].cards); 
+            if (playerScore === 21) { 
+                playerHands[0].status = 'blackjack'; 
+                // Only immediately stand if dealer does *not* have an Ace (checked with insurance/reveal)
+                if (getCardValue(dealerHand[0]) !== 11) {
+                    stand();
+                }
+            } 
+        }
+        function resolveInsurance(accepted) {
+            insuranceModal.style.display = 'none';
+            if (accepted) { insuranceBet = mainBet / 2; chips -= insuranceBet; saveChips(); updateChipDisplay(); }
+            if (calculateScore(dealerHand) === 21) { 
+                if (accepted) chips += insuranceBet * 3; // Payout 2:1 on insurance bet
+                // Dealer has blackjack, all hands lose unless they also have blackjack (push)
+                dealerTurn();
+            }
+            else { 
+                if (accepted) showMessage("No Blackjack. Insurance lost.", 'lose'); 
+                checkForBlackjack(); 
+            }
+        }
+        function hit() {
+            if (playerHands[activeHandIndex].status !== 'playing') return;
+            playerHands[activeHandIndex].cards.push(deck.pop()); renderHands(); playSound('bj-deal-sound');
+            updateBlackjackContext({ status: 'in-progress', playerHands: playerHands.map(h => ({ cards: h.cards, score: calculateScore(h.cards) })), dealerHand: [dealerHand[0]] });
+            const score = calculateScore(playerHands[activeHandIndex].cards);
+            if (score > 21) { playerHands[activeHandIndex].status = 'bust'; stand(); }
+            updateActionButtons();
+        }
+        function stand() {
+            if(playerHands[activeHandIndex].status === 'playing') playerHands[activeHandIndex].status = 'stood';
+            if (activeHandIndex < playerHands.length - 1) { activeHandIndex++; renderHands(); updateActionButtons(); playSound('bj-deal-sound'); }
+            else dealerTurn();
+        }
+        function doubleDown() {
+            const hand = playerHands[activeHandIndex];
+            if (chips >= hand.bet) { chips -= hand.bet; hand.bet *= 2; saveChips(); updateChipDisplay(); hand.cards.push(deck.pop()); hand.status = 'stood'; renderHands(); playSound('bj-deal-sound'); if (calculateScore(hand.cards) > 21) hand.status = 'bust'; setTimeout(() => stand(), 500); }
+            else showMessage("Not enough chips to double!", 'lose');
+        }
+        function split() {
+            const hand = playerHands[activeHandIndex];
+            if (chips >= hand.bet) { 
+                chips -= hand.bet; 
+                playerHands = [ 
+                    { cards: [hand.cards[0], deck.pop()], bet: hand.bet, result: '', score: 0, status: 'playing' }, 
+                    { cards: [hand.cards[1], deck.pop()], bet: hand.bet, result: '', score: 0, status: 'playing' } 
+                ]; 
+                activeHandIndex = 0;
+                saveChips();
+                renderHands(); 
+                playSound('bj-deal-sound'); 
+                updateChipDisplay(); 
+                updateActionButtons(); 
+            }
+            else showMessage("Not enough chips to split!", 'lose');
+        }
+        function dealerTurn() {
+            revealDealerCard(); actionControlsEl.style.display = 'none';
+            let score = calculateScore(dealerHand);
+            const dealerInterval = setInterval(() => { if (score >= 17) { clearInterval(dealerInterval); determineWinner(); } else { dealerHand.push(deck.pop()); renderHands(true); playSound('bj-deal-sound'); score = calculateScore(dealerHand); } }, 800);
+        }
+        
+        function determineWinner() {
+            const dealerScore = calculateScore(dealerHand); let finalMessage = ""; let totalWinnings = 0;
+            playerHands.forEach((hand, index) => {
+                const playerScore = calculateScore(hand.cards);
+                hand.score = playerScore;
+                let handWinnings = -hand.bet;
+                
+                if (hand.status === 'bust') {
+                    hand.result = 'You Busted';
+                } else {
+                    if (hand.status === 'blackjack' && dealerScore !== 21) {
+                        hand.result = 'Blackjack!';
+                        chips += hand.bet * 2.5; handWinnings += hand.bet * 2.5;
+                    } else if (dealerScore > 21) {
+                        hand.result = 'You Win (Dealer Busts)';
+                        chips += hand.bet * 2; handWinnings += hand.bet * 2;
+                    } else if (playerScore > dealerScore) {
+                        hand.result = 'You Win';
+                        chips += hand.bet * 2; handWinnings += hand.bet * 2;
+                    } else if (playerScore < dealerScore) {
+                        hand.result = 'You Lose';
+                    } else {
+                        hand.result = 'Push';
+                        chips += hand.bet; handWinnings += hand.bet;
+                    }
+                }
+                
+                if(playerHands.length > 1) finalMessage += `Hand ${index+1}: ${hand.result}. `; else finalMessage = hand.result;
+                totalWinnings += handWinnings;
+            });
+            saveChips();
+            updateHistory(finalMessage, totalWinnings);
+            updateBlackjackContext({ status: 'finished', playerHands, dealerHand, result: { dealerScore } });
+            endRound(finalMessage);
+        }
+
+        function endRound(message) {
+            let overallResult = 'push';
+            const wins = playerHands.filter(h => h.result.includes('Win') || h.result.includes('Blackjack')).length;
+            const losses = playerHands.filter(h => h.result.includes('Lose') || h.result.includes('Busted')).length;
+            if (wins > losses) { overallResult = 'win'; playSound('bj-win-sound'); }
+            if (losses > wins) { overallResult = 'lose'; playSound('bj-lose-sound'); }
+            showMessage(message, overallResult);
+            mainBet = 0; insuranceBet = 0;
+            setTimeout(() => { updateChipDisplay(); bettingControlsEl.style.display = 'flex'; actionControlsEl.style.display = 'none'; if (chips < 10) gameOverModal.style.display = 'flex'; }, 2200);
+        }
+        function getCardValue(card) { if (['J', 'Q', 'K'].includes(card.value)) return 10; if (card.value === 'A') return 11; return parseInt(card.value); }
+        function calculateScore(hand) { let score = 0, aceCount = 0; for (let card of hand) { score += getCardValue(card); if (card.value === 'A') aceCount++; } while (score > 21 && aceCount > 0) { score -= 10; aceCount--; } return score; }
+        function renderCard(card, isHidden = false) { 
+            const cardDiv = document.createElement('div'); cardDiv.className = 'card';
+            if (isHidden) cardDiv.classList.add('hidden');
+            else { const suitColor = (card.suit === '♥' || card.suit === '♦') ? 'red' : 'black'; const isFaceCard = ['J', 'Q', 'K'].includes(card.value); const mainDisplay = isFaceCard ? card.value : card.suit; cardDiv.classList.add(suitColor); cardDiv.innerHTML = `<div class="card-value top-left">${card.value}<br>${card.suit}</div><div class="main-suit">${mainDisplay}</div><div class="card-value bottom-right">${card.value}<br>${card.suit}</div>`; }
+            return cardDiv;
+        }
+        function renderHands(revealDealer = false) {
+            dealerCardsEl.innerHTML = ''; playerHandsContainer.innerHTML = '';
+            const cardOffset = window.innerWidth < 768 ? 15 : 20;
+            dealerHand.forEach((card, index) => { const isHidden = index === 1 && !revealDealer; const cardEl = renderCard(card, isHidden); cardEl.style.left = `${index * cardOffset}px`; dealerCardsEl.appendChild(cardEl); });
+            playerHands.forEach((hand, index) => {
+                const handWrapper = document.createElement('div'); handWrapper.className = 'player-hand-wrapper';
+                if (index === activeHandIndex && playerHands.length > 1) handWrapper.classList.add('active-hand');
+                const handLabel = document.createElement('div'); handLabel.className = 'hand-label'; const score = calculateScore(hand.cards);
+                handLabel.innerHTML = `Player's Hand ${playerHands.length > 1 ? `#${index+1}` : ''}: <span class="score">${score}</span>`;
+                const cardsDiv = document.createElement('div'); cardsDiv.className = 'cards';
+                hand.cards.forEach((card, cardIndex) => { const cardEl = renderCard(card); cardEl.style.left = `${cardIndex * cardOffset}px`; cardsDiv.appendChild(cardEl); });
+                handWrapper.appendChild(handLabel); handWrapper.appendChild(cardsDiv); playerHandsContainer.appendChild(handWrapper);
+            });
+            if (revealDealer) dealerScoreEl.innerText = calculateScore(dealerHand);
+            else dealerScoreEl.innerText = getCardValue(dealerHand[0]);
+        }
+        function revealDealerCard() { renderHands(true); }
+        function showMessage(msg, type = 'push') { gameMessagesEl.innerText = msg; gameMessagesEl.className = ''; if(type) gameMessagesEl.classList.add(type); gameMessagesEl.style.display = 'block'; if (type !== 'win' && type !== 'push') setTimeout(() => gameMessagesEl.style.display = 'none', 1500); }
+        function updateActionButtons() {
+            const hand = playerHands[activeHandIndex]; if (!hand || hand.status !== 'playing') return;
+            const score = calculateScore(hand.cards);
+            const canDouble = chips >= hand.bet && hand.cards.length === 2;
+            const canSplit = playerHands.length === 1 && hand.cards.length === 2 && getCardValue(hand.cards[0]) === getCardValue(hand.cards[1]) && chips >= hand.bet;
+            doubleButton.disabled = !canDouble; splitButton.disabled = !canSplit; hitButton.disabled = score >= 21; standButton.disabled = false;
+        }
+        function updateChipDisplay() { chipCountEl.innerText = chips; const totalBet = playerHands.reduce((acc, hand) => acc + (hand.bet || 0), 0) || mainBet; betAmountDisplayEl.innerText = `Current Bet: ${totalBet}`; }
+        function resetUI() { gameMessagesEl.style.display = 'none'; dealerCardsEl.innerHTML = ''; playerHandsContainer.innerHTML = ''; dealerScoreEl.innerText = ''; }
+        function formatTimeRemaining(ms) {
+            if (ms <= 0) return "Ready now!";
+            let totalMinutes = Math.ceil(ms / (1000 * 60)); const hours = Math.floor(totalMinutes / 60); const minutes = totalMinutes % 60; let message = "";
+            if (hours > 0) message += `${hours} hour${hours > 1 ? 's' : ''}`;
+            if (minutes > 0) { if (hours > 0) message += " and "; message += `${minutes} minute${minutes > 1 ? 's' : ''}`; }
+            return message;
+        }
+        function attemptChipReset() {
+            const lastResetTime = localStorage.getItem('bj_chipResetTimestamp'); const now = Date.now();
+            if (!lastResetTime || (now - lastResetTime > CHIP_RESET_COOLDOWN)) { localStorage.setItem('bj_chipResetTimestamp', now); forceReset(); gameOverModal.style.display = 'none'; }
+            else {
+                const timeRemaining = CHIP_RESET_COOLDOWN - (now - lastResetTime);
+                gameOverMessageEl.innerText = `You can get more free chips in ${formatTimeRemaining(timeRemaining)}.`; playAgainButton.disabled = true;
+                const countdownInterval = setInterval(() => {
+                    const newTimeRemaining = CHIP_RESET_COOLDOWN - (Date.now() - lastResetTime);
+                    if (newTimeRemaining <= 0) { gameOverMessageEl.innerText = "Your free chips are ready! Click 'Try Again'."; playAgainButton.disabled = false; clearInterval(countdownInterval); }
+                    else gameOverMessageEl.innerText = `You can get more free chips in ${formatTimeRemaining(newTimeRemaining)}.`;
+                }, 1000);
+            }
+        }
+        function forceReset() { chips = 1000; mainBet = 0; betInput.value = 10; history = []; saveChips(); updateHistoryDisplay(); resetUI(); updateChipDisplay(); gameOverMessageEl.innerText = 'Your luck has run out. Try again or leave the casino?'; playAgainButton.disabled = false; bettingControlsEl.style.display = 'flex'; actionControlsEl.style.display = 'none'; initializeDeck(); }
+        function setBet(amount) { if (amount === 'max') betInput.value = chips; else betInput.value = amount; playSound('bj-chip-sound'); }
+        function toggleMute() { isMuted = !isMuted; soundToggle.innerHTML = isMuted ? '🔇' : '🔊'; }
+        function toggleHistory() { historyPanel.style.display = historyPanel.style.display === 'block' ? 'none' : 'block'; }
+        function updateHistory(result, amount) { history.unshift({result, amount}); if(history.length > 10) history.pop(); updateHistoryDisplay(); }
+        function updateHistoryDisplay() {
+            historyPanel.innerHTML = '';
+            history.forEach(h => {
+                const entry = document.createElement('div');
+                const sign = h.amount > 0 ? '+' : '';
+                const color = h.amount > 0 ? 'var(--win-color)' : h.amount < 0 ? 'var(--lose-color)' : 'var(--push-color)';
+                entry.innerHTML = `${h.result} (<span style="color: ${color};">${sign}${h.amount}</span>)`;
+                historyPanel.appendChild(entry);
+            });
+        }
+        
+        return { init, enterCasino, forceReset, setBet };
+    })();
+    </script>
+
+</body>
+</html>
